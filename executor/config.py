@@ -102,11 +102,11 @@ CYBERREAL_STEPS = 10
 CYBERREAL_CFG = 1.0
 
 # MOSS-Image：拆成三段加载（UNETLoader + CLIPLoader + VAELoader），改权重只需换 diffusion 文件。
-# MOSS Anime Turbo AIO v1.2 = MossYume + DMD2(1.0) + pussy(0.3) + cute-anime DoRA(0.3)。
+# MOSS Anime Turbo AIO v1.3 = MossYume v02 + DMD2(1.0) + pussy(0.3) + cute-anime DoRA(0.2)。
 # TE = Qwen3.5-9B int8 ConvRot（type=moss_image）；VAE = FLUX.2 VAE。
 # 独立接口 /moss/*，不进 Anima 工作流注册表：提示词是 Layout JSON，不是 tag 系写法。
 # 官方推荐 CFG 1、8 步、euler + simple、无负面；项目默认 4 步 res_multistep + simple。
-MOSS_UNET_NAME = "moss_anime_turbo_aio_v1.2_bf16_diffusion.safetensors"
+MOSS_UNET_NAME = "moss_anime_turbo_aio_v1.3_bf16_diffusion.safetensors"
 MOSS_CLIP_NAME = "mossImage_sft_txt_int8.safetensors"
 MOSS_CLIP_TYPE = "moss_image"
 MOSS_VAE_NAME = "flux2-vae.safetensors"

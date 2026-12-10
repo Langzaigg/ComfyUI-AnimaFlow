@@ -1,8 +1,8 @@
-# MOSS Anime Turbo AIO v1.2 提示词规范
+# MOSS Anime Turbo AIO v1.3 提示词规范
 
 OpenMOSS 的 5B 单流 DiT（FLUX.2 latent 空间 + Qwen3.5-9B 文本编码器 + FLUX.2 VAE）。
-本项目默认使用 `moss_anime_turbo_aio_v1.2_bf16_diffusion.safetensors`：MossYume BF16 基底融合
-DMD2 Turbo（1.0）、`moss_pussy_lora_v2.0`（0.3）与 `moss-cute-anime`（DoRA，0.3），
+本项目默认使用 `moss_anime_turbo_aio_v1.3_bf16_diffusion.safetensors`：MossYume v02 BF16 基底融合
+DMD2 Turbo（1.0）、`moss_pussy_lora_v2.0`（0.3）与 `moss-cute-anime`（DoRA，0.2），
 配 Qwen3.5 INT8 TE 与 FLUX.2 VAE。这里的 AIO 指整套生成配方；本文件是 DiT 分量，TE 与 VAE 分开加载。
 两个卖点是**原生 Layout 框位控制**与**画面内字面文字渲染**。
 

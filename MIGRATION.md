@@ -1,5 +1,9 @@
 # 迁移参考：AnimaFlow 2026-08 变更
 
+## 2026-12-10 版本：MOSS Anime Turbo AIO 1.3
+
+MOSS 默认 DiT 升级为 `moss_anime_turbo_aio_v1.3_bf16_diffusion.safetensors`，配方为 MossYume v02 + DMD2@1.0 + pussy@0.3 + cute-anime DoRA@0.2。接口、提示词字段和采样参数不变，只需替换模型文件；低显存场景可换用同版本的 INT8 ConvRot 文件。两个版本均发布于 [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio)，v1.2 文件继续保留。
+
 ## 2026-11-24 版本：工作流清理与 1.1 命名修正
 
 - 移除 `fuse1.0`、`anima29_rdbt`、`aura`、`aura-speed` 及其 schema、knowledge、执行器预设和专用测试；调用会返回未知 workflow。
