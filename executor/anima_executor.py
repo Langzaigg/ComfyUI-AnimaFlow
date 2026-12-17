@@ -16,7 +16,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlencode, urljoin
 
-from .config import AnimaToolConfig, BASE10_UNET_NAME, TURBO11_UNET_NAME, AESTHETIC11_UNET_NAME, ULTRAREAL_UNET_NAME, ULTRAREAL_SAMPLER, ULTRAREAL_STEPS, ULTRAREAL_CFG, SILVERMOON_UNET_NAME, SILVERMOON_SAMPLER, SILVERMOON_STEPS, SILVERMOON_CFG, SILVERMOON_TURBO_UNET_NAME, SILVERMOON_TURBO_STEPS, ANIMA29_UNET_NAME, ANIMA29_SAMPLER, ANIMA29_STEPS, ANIMA29_CFG, ANIMA29_TURBO_LORA_NAME, ANIMA29_TURBO_STEPS, FUSE_UNET_NAME, FUSE_SAMPLER, FUSE_STEPS, CYBERREAL_UNET_NAME, CYBERREAL_SAMPLER, CYBERREAL_STEPS, CYBERREAL_CFG, MOSS_UNET_NAME, MOSS_CLIP_NAME, MOSS_CLIP_TYPE, MOSS_VAE_NAME, MOSS_SAMPLER, MOSS_STEPS, MOSS_CFG
+from .config import AnimaToolConfig, BASE10_UNET_NAME, TURBO12_UNET_NAME, AESTHETIC11_UNET_NAME, ULTRAREAL_UNET_NAME, ULTRAREAL_SAMPLER, ULTRAREAL_STEPS, ULTRAREAL_CFG, SILVERMOON_UNET_NAME, SILVERMOON_SAMPLER, SILVERMOON_STEPS, SILVERMOON_CFG, SILVERMOON_TURBO_UNET_NAME, SILVERMOON_TURBO_STEPS, ANIMA29_UNET_NAME, ANIMA29_SAMPLER, ANIMA29_STEPS, ANIMA29_CFG, ANIMA29_TURBO_LORA_NAME, ANIMA29_TURBO_STEPS, FUSE_UNET_NAME, FUSE_SAMPLER, FUSE_STEPS, CYBERREAL_UNET_NAME, CYBERREAL_SAMPLER, CYBERREAL_STEPS, CYBERREAL_CFG, MOSS_UNET_NAME, MOSS_CLIP_NAME, MOSS_CLIP_TYPE, MOSS_VAE_NAME, MOSS_SAMPLER, MOSS_STEPS, MOSS_CFG
+from .config import MOSS_EDIT_LORA_NAME, MOSS_REFERENCE_INFO
 from .history import HistoryManager
 
 try:  # ComfyUI 内以插件包导入
@@ -141,7 +142,7 @@ def build_ultrareal_negative_text(prompt_json: Dict[str, Any]) -> str:
 
 def build_new_models_negative_text(prompt_json: Dict[str, Any]) -> str:
     """
-    新模型（turbo-v1.1 / aesthetic-v1.1）默认负面提示词。
+    新模型（turbo-v1.2 / aesthetic-v1.1）默认负面提示词。
     保留 base 设计，但**不包含质量标签**。根据 quality_meta_year_safe 中的安全等级追加对立约束。
     """
     q = (prompt_json.get("quality_meta_year_safe") or "").lower()
@@ -184,12 +185,12 @@ def build_anima_positive_text(prompt_json: Dict[str, Any]) -> str:
 # v2 统一工作流的模型预设：默认 UNET、采样参数（默认值与取值范围均为各模型官方推荐）、
 # 默认采样组合、文件名前缀。steps_range / cfg_range 为 None 表示不限制。
 _V2_MODEL_PRESETS = {
-    "turbo1.1": {
-        "unet": TURBO11_UNET_NAME, "steps": 10, "cfg": 1.0,
+    "turbo1.2": {
+        "unet": TURBO12_UNET_NAME, "steps": 10, "cfg": 1.0,
         "steps_range": (8, 12), "cfg_range": (1.0, 1.6), "cfg_neg": 1.2,
         "sampler": "euler", "scheduler": None, "prefix": "AnimaTool_turbo_v1_",
     },
-    # fuse：anima29b-sm29t-fuse1.2（v1.1 融合 UNET + NextGen 2.9bV1 LoRA@0.3）；
+    # fuse：anima29b-sm29t-fuse1.3（Silvermoon29 Turbo × Turbo v1.2b@0.8 + NextGen@0.6）；
     # 沿用 silvermoon turbo 官方参数（Euler a + normal，10 步）。
     # cfg 固定 1.0（负面惰性），官方建议无负面，故无 default_negative。
     "fuse": {
@@ -765,10 +766,10 @@ class AnimaExecutor:
 
     def _inject_v2(self, prompt_json: Dict[str, Any], model: str) -> Dict[str, Any]:
         """
-        v2 统一工作流注入：turbo-v1.1、aesthetic-v1.1、silvermoon、anima29 等共用同一模板。
+        v2 统一工作流注入：turbo-v1.2、aesthetic-v1.1、silvermoon、anima29 等共用同一模板。
         完整 UNET 的模型 LoRA 关闭；预设带 "lora" 的变体（如 anima29_turbo）启用对应 LoRA。
 
-        model: 见 _V2_MODEL_PRESETS 的键（turbo1.1 / aesthetic1.1 / silvermoon / anima29 等）
+        model: 见 _V2_MODEL_PRESETS 的键（turbo1.2 / aesthetic1.1 / silvermoon / anima29 等）
         """
         preset = _V2_MODEL_PRESETS.get(model)
         if preset is None:
@@ -897,7 +898,7 @@ class AnimaExecutor:
         wf["2"]["inputs"]["type"] = clip_type
         wf["3"]["inputs"]["vae_name"] = str(prompt_json.get("vae_name") or preset["vae"])
 
-        # 改图（p图）输入：走 VAE latent，和 reference_images（TE 视觉分支）是两条独立路径。
+        # edit_image 决定采样起点，reference_images 独立提供条件。
         # 先把图解析成 input 目录文件名（绝对路径会按内容哈希复制进去），尺寸也要读原图。
         edit_name = str(prompt_json.get("edit_image") or "").strip()
         edit_resolved = self._resolve_reference_image(edit_name) if edit_name else ""
@@ -942,8 +943,8 @@ class AnimaExecutor:
             raise ValueError("提示词为空：nltags 与 tags 等字段至少给一个")
         negative = str(prompt_json.get("neg") or prompt_json.get("negative") or "").strip()
 
-        # 参考图：送到文本编码器的视觉分支（MOSS 的 Qwen3.5 TE 是多模态的），
-        # 不走 VAE latent。Qwen 对话模板要求显式图像占位符，每张一行 Picture N。
+        wf["11"]["inputs"]["text"] = positive
+        wf["12"]["inputs"]["text"] = negative
         refs = prompt_json.get("reference_images") or []
         if isinstance(refs, str):
             refs = [refs]
@@ -952,33 +953,15 @@ class AnimaExecutor:
             refs = [single] + [r for r in refs if str(r).strip() != single]
         refs = [str(r).strip() for r in refs if str(r).strip()][:4]
         if refs:
-            prefix = "\n".join(
-                f"Picture {index}: <|vision_start|><|image_pad|><|vision_end|>"
-                for index in range(1, len(refs) + 1)
-            )
-            wf["6"] = {
-                "class_type": "TextEncodeMingImageEdit",
-                "inputs": {"clip": ["2", 0], "prompt": prefix + "\n\n" + positive},
-            }
-            for index, name in enumerate(refs, 1):
-                source, scaled = str(20 + index), str(30 + index)
-                wf[source] = {"class_type": "LoadImage", "inputs": {"image": self._resolve_reference_image(name)}}
-                # 每张缩到约 384²（0.147456 MP），保留各自比例
-                wf[scaled] = {"class_type": "ImageScaleToTotalPixels", "inputs": {
-                    "image": [source, 0], "upscale_method": "area",
-                    "megapixels": 0.147456, "resolution_steps": 1,
-                }}
-                wf["6"]["inputs"][f"images.image_{index}"] = [scaled, 0]
-            wf["19"]["inputs"]["positive"] = ["6", 0]
+            mode = str(prompt_json.get("reference_mode") or MOSS_REFERENCE_INFO["mode"]).strip().lower()
+            self._apply_moss_references(wf, refs, mode, width, height)
 
-        wf["11"]["inputs"]["text"] = positive
-        wf["12"]["inputs"]["text"] = negative
         wf["28"]["inputs"]["width"] = width
         wf["28"]["inputs"]["height"] = height
         wf["28"]["inputs"]["batch_size"] = int(prompt_json.get("batch_size") or 1)
 
         # 改图（p图）模式：原图 → VAE encode → 作为采样初始 latent，denoise < 1 保留原图结构。
-        # 与上面的 TE 参考图互不影响：同一请求可以既给改图底图、又给额外的参考图。
+        # 同一请求可以既给改图底图、又给额外的参考图。
         if edit_resolved:
             edit_denoise = prompt_json.get("edit_denoise")
             if edit_denoise is None:
@@ -1020,6 +1003,45 @@ class AnimaExecutor:
         wf["52"]["inputs"]["filename_prefix"] = str(prompt_json.get("filename_prefix") or preset["prefix"])
 
         return wf
+
+    def _apply_moss_references(self, wf, refs, mode, width, height):
+        if mode not in MOSS_REFERENCE_INFO["modes"]:
+            raise ValueError("reference_mode 必须是 chinoll 或 vision")
+        vision = mode == "vision"
+        images = {}
+        for index, name in enumerate(refs):
+            source, scaled = str(21 + index), str(31 + index)
+            wf[source] = {"class_type": "LoadImage", "inputs": {"image": self._resolve_reference_image(name)}}
+            # Match the source to the output pixel budget to avoid zooming out.
+            # Keep secondary references smaller to bound the attention cache.
+            megapixels = min(width * height / 1024**2, 1.0 if index == 0 else 0.25)
+            wf[scaled] = {"class_type": "ImageScaleToTotalPixels", "inputs": {
+                "image": [source, 0], "upscale_method": "area" if vision else "lanczos",
+                "megapixels": 0.147456 if vision else max(0.01, megapixels),
+                "resolution_steps": 1 if vision else 16,
+            }}
+            # Ming's named sockets start at 1, MOSS's generated sockets at 0.
+            images[f"images.image_{index + 1 if vision else index}"] = [scaled, 0]
+
+        if vision:
+            prefix = "\n".join(
+                f"Picture {i}: <|vision_start|><|image_pad|><|vision_end|>" for i in range(1, len(refs) + 1)
+            )
+            wf["6"] = {"class_type": "TextEncodeMingImageEdit", "inputs": {
+                "clip": ["2", 0], "prompt": prefix + "\n\n" + wf["11"]["inputs"]["text"], **images,
+            }}
+            wf["19"]["inputs"]["positive"] = ["6", 0]
+            return
+
+        wf["4"] = {"class_type": "LoraLoaderModelOnly", "inputs": {
+            "model": ["1", 0], "lora_name": MOSS_EDIT_LORA_NAME, "strength_model": 1.0,
+        }}
+        wf["19"]["inputs"]["model"] = ["4", 0]
+        for node_id in ("11", "12"):
+            wf[node_id] = {"class_type": "TextEncodeMOSSImageEdit", "inputs": {
+                "clip": ["2", 0], "vae": ["3", 0], "prompt": wf[node_id]["inputs"]["text"],
+                "edit_format": "Moss-Image-Edit", "image_strength": 1.0, **images,
+            }}
 
     def _resolve_reference_image(self, name: str) -> str:
         """
@@ -1776,7 +1798,7 @@ class AnimaExecutor:
         v2 统一生成入口。
 
         参数：
-        - model: 见 _V2_MODEL_PRESETS 的键（turbo1.1 / aesthetic1.1 / silvermoon / anima29 等）
+        - model: 见 _V2_MODEL_PRESETS 的键（turbo1.2 / aesthetic1.1 / silvermoon / anima29 等）
         - 其余字段与 turbo 模式一致，使用自然语言 tags
         """
         prompt = self._inject_v2(prompt_json, model)
@@ -1900,19 +1922,19 @@ class AnimaExecutor:
             }
             images_data.append(img_info)
 
-        # 参考图模式下正向条件来自 TextEncodeMingImageEdit(6)，其 prompt 字段带 Picture 占位符
         positive_node = prompt["19"]["inputs"]["positive"][0]
         actual_positive = (
             prompt[positive_node]["inputs"].get("prompt")
             or prompt[positive_node]["inputs"].get("text", "")
         )
+        negative_inputs = prompt["12"]["inputs"]
         result = {
             "success": True,
             "mode": "moss",
             "prompt_format": "layout" if payload.get("elements") else "caption",
             "prompt_id": prompt_id,
             "positive": actual_positive,
-            "negative": prompt["12"]["inputs"]["text"],
+            "negative": negative_inputs.get("prompt", negative_inputs.get("text", "")),
             "seed": int(prompt["19"]["inputs"]["seed"]),
             "width": int(prompt["28"]["inputs"]["width"]),
             "height": int(prompt["28"]["inputs"]["height"]),

@@ -73,19 +73,12 @@ masterpiece, best quality, score_8, highres, year 2026, safe
 
 ## 参考图作画（`reference_image` / `reference_images`）
 
-MOSS 的文本编码器是多模态 Qwen3.5，参考图走 **TE 的视觉分支**，不是 VAE latent：
+默认 `reference_mode="chinoll"` 使用原生 Moss-Image-Edit。第一张是编辑源图，后面的图用来提供道具、服饰等细节，合计最多 4 张。单独给出的 `reference_image` 排在最前。
 
-- 服务端用 `TextEncodeMingImageEdit` 把图喂给编码器，并在提示词前自动补占位符
-  `Picture 1: <|vision_start|><|image_pad|><|vision_end|>`，多张依次 Picture 2/3/4（最多 4 张）。
-- 每张缩到约 384²（0.147456 MP，保留各自比例），负向条件保持纯文本。
-- 不给 VAE：图片只作视觉语义条件，**不是逐像素复刻、也不是身份锁定**——脸、服装、logo 会接近，但别指望完全一致。
-
-用法要点：
-
-- 一个主体配一张图，顺序就是 Picture 编号；提示词里用 `Picture 1 character` / `the device in Picture 2` 指代。
-- 每个主体的外观仍要写进 `appearance` / `nltags` 与各格 `caption`（道具写材质颜色形状）。图和文字一起才稳。
-- 多主体同框要给明确空间关系（"she holds the white repeater in both hands"），否则各自漂移。
-- 参考图只影响语义，不改变画幅：`width`/`height` 照常决定尺寸，框位照常按画布像素算。
+- 在 `nltags` 里写清要改的部位、目标和需要保留的细节。例如「只把黄色大衣改成深青色，保留人物五官、帽子、画册与背景」。
+- `width` 和 `height` 决定输出尺寸，建议与首图保持相同宽高比。首图按输出像素数缩放，最多约 1 MP，后续每图最多约 0.25 MP。
+- 多图可能带入其他图片的背景细节。描述清楚每张图的作用和物体位置，尽量用背景干净的附图。
+- 大幅改变姿势、场景或分镜时，选 `reference_mode="vision"`。这个模式由文本编码器读取图片，自动添加 Picture 编号。请描述新构图和需要沿用的主体特征。
 
 ## 改图模式（`edit_image` / `edit_denoise`）
 
@@ -94,9 +87,8 @@ MOSS 的文本编码器是多模态 Qwen3.5，参考图走 **TE 的视觉分支*
 
 - 服务端 `LoadImage → ImageScale → VAEEncode` 作为采样初始 latent。
 - 不给宽高时按原图尺寸，宽高各向上取整到 16 的倍数。
-- 提示词写**改完之后的最终画面**（混合 tag + nltags），不要写成「把 A 改成 B」的指令。
-- 不要用 `Picture N` 指代这张底图——它不在 TE 视觉分支里。
-- `edit_image` 与 `reference_images` 可以同时给：底图定结构，参考图定另外的主体/画风。
+- 单独使用 `edit_image` 时，提示词描述改完之后的最终画面。
+- `edit_image` 与 `reference_images` 可以同时给。底图提供采样起点，参考图提供额外条件。底图不占用参考图名额。
 
 ### 文字密集的图（截图/海报/招牌/包装/漫画气泡）
 

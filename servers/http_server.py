@@ -29,7 +29,7 @@ from pydantic import BaseModel, Field
 
 from executor import AnimaExecutor, AnimaToolConfig
 from device_guard import get_guard
-from executor.config import MOSS_UNET_NAME, MOSS_CLIP_NAME, MOSS_CLIP_TYPE, MOSS_VAE_NAME, MOSS_CFG, MOSS_SAMPLER, MOSS_STEPS
+from executor.config import MOSS_UNET_NAME, MOSS_CLIP_NAME, MOSS_CLIP_TYPE, MOSS_VAE_NAME, MOSS_CFG, MOSS_SAMPLER, MOSS_STEPS, MOSS_REFERENCE_INFO
 from tagger.service import TaggerError, decode_image, list_models as list_tagger_models, tag_image
 
 # MOSS-Image 独立接口的 schema / knowledge 文件名（与 ComfyUI 路由 __init__.py 保持一致）
@@ -43,7 +43,7 @@ MOSS_KNOWLEDGE = {
 class GenerateRequest(BaseModel):
     # 允许任意字段（由 tool schema 约束；服务端只做最小校验）
     payload: Dict[str, Any] = Field(default_factory=dict)
-    # 工作流选择：base / turbo_v1.1 / fuse / aesthetic_v1.1 / ultrareal / silvermoon / silvermoon_turbo / anima29 / anima29_turbo / cyberreal，缺省 base
+    # 工作流选择：base / turbo_v1.2 / fuse / aesthetic_v1.1 / ultrareal / silvermoon / silvermoon_turbo / anima29 / anima29_turbo / cyberreal，缺省 base
     workflow: Optional[str] = Field(default=None)
 
 
@@ -96,7 +96,7 @@ WORKFLOWS = {
             "prompt_examples": "prompt_examples.md",
         },
     },
-    "turbo_v1.1": {
+    "turbo_v1.2": {
         "description": "AnimaTool 图像生成（Anima 系二次元插画，turbo 快速档）",
         "schema": "tool_schema_simple_turbo.json",
         "knowledge": _TURBO_V1_KNOWLEDGE,
@@ -185,8 +185,8 @@ def create_app() -> FastAPI:
         return wf
 
     def _generate_dispatch(workflow: str, payload: Dict[str, Any]) -> Dict[str, Any]:
-        if workflow == "turbo_v1.1":
-            return executor.generate_v2(payload, "turbo1.1")
+        if workflow == "turbo_v1.2":
+            return executor.generate_v2(payload, "turbo1.2")
         if workflow == "fuse":
             return executor.generate_v2(payload, "fuse")
         if workflow == "aesthetic_v1.1":
@@ -256,11 +256,7 @@ def create_app() -> FastAPI:
                 "denoise": 1.0,
                 "shift": 5,
             },
-            "reference": {
-                "fields": ["reference_image", "reference_images"],
-                "mode": "text_encoder_vision",
-                "note": "参考图送 TE 视觉分支（TextEncodeMingImageEdit + Picture N 占位符），每张缩到约 384²，不带 VAE latent，最多 4 张",
-            },
+            "reference": MOSS_REFERENCE_INFO,
             "edit": {
                 "fields": ["edit_image", "edit_denoise"],
                 "mode": "vae_latent",

@@ -14,16 +14,28 @@
 |---|---|---|---|---|
 | `anima29`（30 步 cfg4） | 66–114s | 细节和复杂构图突出 | 好 | 最终成稿 |
 | `anima29_turbo`（8 步 LoRA@0.8） | 8–16s | 细节保留良好 | 中上 | 快速迭代、聊天实时出图 |
-| `fuse`（10 步融合 UNET v1.2） | ~15s | 快速档综合表现好，质量词有效 | 中上 | 快速出图、画师风格场景 |
+| `fuse`（10 步融合 UNET v1.3） | ~15s | 快速档综合表现好，质量词有效 | 中上 | 快速出图、画师风格场景 |
 | `silvermoon`（24 步 v2329B） | 26–49s | 角色还原和画师风格突出 | **最好** | 指令遵循、角色还原优先 |
 | `silvermoon_turbo`（10 步） | ~15s | Silvermoon 画风的快速档 | 中上 | 明亮清透画风、快速出图 |
 | `cyberreal`（10 步 v7.0 Turbo） | ~15s | 写实 leaning，肤质和面部细节强 | 中上 | 半写实角色、写实场景 |
-| `turbo_v1.1`（10 步） | 20–26s | 经典日系画风 | 中 | 快速草稿、怀旧风格 |
+| `turbo_v1.2`（10 步） | 20–26s | 经典日系画风 | 中 | 快速草稿、怀旧风格 |
 | `aesthetic_v1.1`（35 步+） | 57–99s | 高 | 复杂指令稳定 | 指定画师风格的慢工成品 |
 | `base`（35 步） | 慢 | 中 | 中 | 完整字段、兼容性兜底 |
 | `ultrareal`（28 步） | 慢 | 写实照片风 | 中 | 写实照片风专用 |
 
 耗时来自历史本机测试，仅用于同机横向参考，不代表其他硬件或当前负载下的速度。
+
+## MOSS 四步参考图对照
+
+在 Arc A770M 16 GB 上用 MOSS Anime Turbo AIO v1.3 BF16，固定 1024×1024、4 步、CFG 1、`res_multistep` 和 `simple`。每组用相同的种子和指令测试外套换色、添加围巾、茶壶改色、湖景换季、人物换场景和双图合成。
+
+| 方案 | 六张有效输出的平均耗时 | 观察 |
+|---|---:|---|
+| 默认 `chinoll` | 25.3 秒 | 局部改色保留了五官和背景。大幅换姿势时容易沿用原构图 |
+| 原视觉参考 `vision` | 23.2 秒 | 人物换姿势更灵活。局部编辑可能重画人物或忽略颜色要求 |
+| HQ armV5 对照 | 42.2 秒 | 茶壶花纹保留较多，托盘也被染色。双图有物体重影，换色首次出现黑图，耗时取同参数复测成功的一次 |
+
+默认选用 [chinoll](https://huggingface.co/chinoll/Moss-Image-Edit) 的 ComfyUI 格式权重。多图合成可能带入附图中的背景物体，建议选背景干净的附图。[HQ armV5 模型说明](https://huggingface.co/akhaliq/MOSS-Image-Edit-HQ)
 
 ## 分场景表现
 
@@ -37,7 +49,7 @@ Silvermoon 的多角色外貌、动作和场景元素遵循最稳；anima29 的�
 
 ### 指定画师风格
 
-Fuse / Turbo 1.1 的质量词提示词体系与 Silvermoon 的 `score_N` 前缀对画师 tag 响应较好；Anima 2.9B 系列需显式使用 `@画师` 锚定画风。
+Fuse / Turbo 1.2 的质量词提示词体系对画师 tag 响应较好；Silvermoon 使用 `score_N` 前缀，Anima 2.9B 系列需显式使用 `@画师` 锚定画风。
 
 ### NSFW
 
@@ -50,6 +62,6 @@ Fuse / Turbo 1.1 的质量词提示词体系与 Silvermoon 的 `score_N` 前缀�
 - **日常快速出图**：`anima29_turbo` 或 `fuse`
 - **最终成稿**：`anima29`
 - **指令遵循 / 角色还原优先**：`silvermoon`
-- **经典日系与 Aesthetic 画风**：`turbo_v1.1` / `aesthetic_v1.1`
+- **经典日系与 Aesthetic 画风**：`turbo_v1.2` / `aesthetic_v1.1`
 - **写实照片风**：`ultrareal`；**写实插画**：`cyberreal`
 - **MOSS Layout、漫画分格与字面文字**：使用独立的 `/moss/*` 工作流

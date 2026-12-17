@@ -70,6 +70,10 @@ pip install "mcp>=1.0,<2"
 
 图片会**原生显示**在聊天窗口中。
 
+### MOSS 参考图
+
+调用 `generate_moss_image`，传入 `reference_image` 和 `nltags`。默认 `chinoll` 适合保留首图构图、修改局部细节，依赖 `models/loras/moss_image_edit_lora_bf16.safetensors`。需要重新构图时传 `reference_mode="vision"`。多张图片用 `reference_images`，合计最多 4 张。详见 [调用示例](knowledge/moss_examples.md)。
+
 ## 验证 MCP Server
 
 ### 检查状态

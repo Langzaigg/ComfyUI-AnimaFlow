@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **MOSS 参考图编辑（2026-12-17）**。带参考图的请求默认通过 ComfyUI 原生 `TextEncodeMOSSImageEdit` 和 chinoll 编辑 LoRA 保留首图构图，支持 1 到 4 张图。默认使用 4 步、CFG 1、`res_multistep` 和 `simple`。需要原有视觉参考行为的调用方可传 `reference_mode="vision"`。安装和迁移步骤见 [迁移指南](MIGRATION.md)。
+
 ### Added
 
 - **MOSS Anime Turbo AIO v1.3（2026-12-10）**: 默认 DiT 换为 `moss_anime_turbo_aio_v1.3_bf16_diffusion.safetensors`，基底升级为 MossYume v02，保留 DMD2@1.0 + pussy@0.3，cute-anime DoRA 由 0.3 调整为 0.2。v02 在 8 个固定 seed 场景中比较 cute 0 / 0.2 / 0.3，并与现役 v1.2 历史结果横评，最终由用户选定 cute 0.2；采样保持 4 步、CFG 1、`res_multistep + simple`。BF16 与 INT8 ConvRot 发布于 [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio)，v1.2 文件继续保留。
+
+- **fuse v1.3 与独立 Turbo v1.2（2026-12-10）**: `fuse` 预设换用 `anima29b-sm29t-fuse1.3.safetensors`：Silvermoon29 Turbo × anima-turbo-v1.2b 按 0.2/0.8 加权融合共享块，保留 Silvermoon 的 12 个扩展块，再融合 NextGen 2.9bV1 LoRA@0.6。Turbo v1.2/v1.2b × 0.3/0.7/0.8/1.0 八变体完成 8 场景同 seed 横评（72/72 成功），随后复测 NextGen 0.3/0.5/0.6（24/24 成功），最终选定 Turbo v1.2b@0.8 + NextGen@0.6。正式模型无运行时 LoRA 的烟测与选定原图逐像素一致；采样保持 10 步、cfg 固定 1.0、Euler a + normal、无负面。新权重发布于 [Langzaigg/anima29b-turbo-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo-unofficial)。独立 Turbo 公开 workflow 更名为 `turbo_v1.2`，权重换为 `anima-turbo-v1.2.safetensors`（非 b 版），旧 `_v1` 兼容端点保留。
 
 - **工作流清理与版本命名修正（2026-11-24）**: 移除 `fuse1.0`、`anima29_rdbt`、`aura`、`aura-speed` 及其执行器预设、schema、knowledge、专用测试和本地权重。Turbo / Aesthetic 公开工作流更正为 `turbo_v1.1` / `aesthetic_v1.1`，内部预设为 `turbo1.1` / `aesthetic1.1`，与实际模型文件一致；旧 `_v1` 兼容端点路径保留。
 

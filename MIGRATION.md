@@ -1,8 +1,27 @@
-# 迁移参考：AnimaFlow 2026-08 变更
+# AnimaFlow 迁移指南
+
+## 2026-12-17 版本 · MOSS 参考图默认使用 chinoll
+
+已有请求只要携带 `reference_image` 或非空的 `reference_images`，就会使用新的参考图流程。升级前请按用途选择。
+
+1. **保留首图构图并局部编辑**。确认 ComfyUI 提供 `TextEncodeMOSSImageEdit` 和 `LoraLoaderModelOnly`，将 [ComfyUI 格式的编辑权重](https://huggingface.co/PedroMarinhoDev/Moss-Image-Edit-ComfyUI) 放到 `models/loras/moss_image_edit_lora_bf16.safetensors`。重启后查看 `GET /moss/info`，确认 `reference.mode` 为 `chinoll`。用 `nltags` 写明修改范围与希望保留的细节。
+2. **沿用原有的语义参考**。需要大幅换姿势、重排画面或暂未安装编辑 LoRA 时，在请求里指定 `"reference_mode": "vision"`。
+
+首图优先取 `reference_image`，其余图按 `reference_images` 顺序排列，合计最多 4 张。输出画幅仍由请求决定。单独传 `edit_image` 继续使用 VAE 底图重绘，`edit_denoise` 只控制该底图。无参考图的文生图无需编辑 LoRA。
 
 ## 2026-12-10 版本：MOSS Anime Turbo AIO 1.3
 
 MOSS 默认 DiT 升级为 `moss_anime_turbo_aio_v1.3_bf16_diffusion.safetensors`，配方为 MossYume v02 + DMD2@1.0 + pussy@0.3 + cute-anime DoRA@0.2。接口、提示词字段和采样参数不变，只需替换模型文件；低显存场景可换用同版本的 INT8 ConvRot 文件。两个版本均发布于 [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio)，v1.2 文件继续保留。
+
+## 2026-12-10 版本：fuse 1.3 与独立 Turbo 1.2
+
+| 项 | 内容 |
+|---|---|
+| `fuse` 升级为 v1.3 | 融合 UNET 换为 `anima29b-sm29t-fuse1.3.safetensors`：Silvermoon29 Turbo × anima-turbo-v1.2b 按 0.2/0.8 加权融合共享块，保留 Silvermoon 扩展块，再融合 NextGen 2.9bV1 LoRA@0.6。Turbo 比例与 NextGen 0.3/0.5/0.6 均完成同 seed 横评；采样与调用字段不变 |
+| 独立 Turbo 升级 | 公开 workflow `turbo_v1.1` 更名为 `turbo_v1.2`，内部预设为 `turbo1.2`，权重换为 `anima-turbo-v1.2.safetensors`（非 b 版）；采样和提示词字段不变。旧 `_v1` 兼容端点保留并指向新权重 |
+| 模型下载 | fuse v1.3 发布于 [Langzaigg/anima29b-turbo-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo-unofficial)；独立 Turbo v1.2 从 [circlestone-labs/Anima](https://huggingface.co/circlestone-labs/Anima) 下载。fuse v1.2 保留在仓库中作历史版本 |
+
+下游通过工作流发现 API 获取列表时无需额外适配；硬编码 `turbo_v1.1` 的调用方需改为 `turbo_v1.2`。`fuse` 名称不变，只需替换模型文件。
 
 ## 2026-11-24 版本：工作流清理与 1.1 命名修正
 

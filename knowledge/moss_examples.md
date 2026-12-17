@@ -49,6 +49,17 @@ Layout 模式下框位是**画布左上角原点的像素 `[x1, y1, x2, y2]`**�
 四格按 56 边距均分：(56,56,748,492) / (788,56,1480,492) / (56,532,748,968) / (788,532,1480,968)，
 气泡放在各自格内上部；框不要压人物脸，字号按框高 60% 左右估算。
 
+## 参考图局部编辑
+
+```json
+{
+  "reference_image": "artist.png",
+  "nltags": "Change only the woman's yellow coat to deep turquoise. Keep her face, red beret, glasses, pose, sketchbook and background unchanged.",
+  "width": 1024,
+  "height": 1024
+}
+```
+
 ## 例 3：参考图 + 双主体四格
 
 两张图分别绑一个主体（Picture 1 = 角色，Picture 2 = 道具）：
@@ -61,6 +72,7 @@ Layout 模式下框位是**画布左上角原点的像素 `[x1, y1, x2, y2]`**�
   "canvas": "multi_panel",
   "width": 1536,
   "height": 1024,
+  "reference_mode": "vision",
   "reference_images": ["girl.png", "repeater.png"],
   "nltags": "A four-panel full-color anime comic page in a 2x2 grid, warm room light, the girl and a small white portable cassette repeater interacting; panels read left to right, top to bottom.",
   "elements": [

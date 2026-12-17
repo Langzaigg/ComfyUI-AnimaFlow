@@ -46,8 +46,8 @@ DEFAULT_VAE_NAME = "qwen_image_vae.safetensors"
 # base v1.0 模型文件名
 BASE10_UNET_NAME = "anima-base-v1.0.safetensors"
 
-# Turbo / Aesthetic v1.1 模型文件名
-TURBO11_UNET_NAME = "anima-turbo-v1.1.safetensors"
+# Turbo v1.2 / Aesthetic v1.1 模型文件名
+TURBO12_UNET_NAME = "anima-turbo-v1.2.safetensors"
 AESTHETIC11_UNET_NAME = "anima-aesthetic-v1.1.safetensors"
 
 # UltraReal (Danrisi/UltraReal_FineTune_Anima_base1_v3) 模型文件名
@@ -85,11 +85,12 @@ ANIMA29_CFG = 4.0
 ANIMA29_TURBO_LORA_NAME = "anima29b-turbolora1.1.safetensors"
 ANIMA29_TURBO_STEPS = 8
 
-# Fuse v1.2：fuse v1.1 UNET 融合 NextGen 2.9bV1 LoRA@0.3（16.5 NextGen 2.9bV1，
-# 见 examples/merge_fuse_nextgen_1_2.py 与 examples/nextgen_lora_strength_test.py 横评：
-# 0.3 为甜区——NSFW 解剖清晰度/准确度提升，SFW 构图与人物遵循无带偏）。
+# Fuse v1.3：Silvermoon29 Turbo × anima-turbo-v1.2b，共享块 Turbo 权重 0.8，
+# 保留 Silvermoon 的 12 个扩展块，再融合 NextGen 2.9bV1 LoRA@0.6，推理无需 LoRA。
+# 见 examples/merge_sm29t_fuse_turbo12.py 与 examples/fuse_turbo12_comparison_test.py：
+# v1.2/v1.2b × 0.3/0.7/0.8/1.0 八变体、8 场景同 seed 横评后选定 v1.2b@0.8。
 # 采样沿用 silvermoon turbo 官方参数（Euler a + normal，CFG 固定 1，10 步，无负面）。
-FUSE_UNET_NAME = "anima29b-sm29t-fuse1.2.safetensors"
+FUSE_UNET_NAME = "anima29b-sm29t-fuse1.3.safetensors"
 FUSE_SAMPLER = ("euler_ancestral", "normal")
 FUSE_STEPS = 10
 
@@ -110,6 +111,14 @@ MOSS_UNET_NAME = "moss_anime_turbo_aio_v1.3_bf16_diffusion.safetensors"
 MOSS_CLIP_NAME = "mossImage_sft_txt_int8.safetensors"
 MOSS_CLIP_TYPE = "moss_image"
 MOSS_VAE_NAME = "flux2-vae.safetensors"
+MOSS_EDIT_LORA_NAME = "moss_image_edit_lora_bf16.safetensors"
+MOSS_REFERENCE_INFO = {
+    "fields": ["reference_image", "reference_images", "reference_mode"],
+    "mode": "chinoll",
+    "modes": ["chinoll", "vision"],
+    "lora": MOSS_EDIT_LORA_NAME,
+    "note": "默认用 Moss-Image-Edit 保留首图构图，后续图片作补充参考，合计最多 4 张。大幅换场景或姿势可选 vision。",
+}
 # 兼容旧引用（历史代码/接口把它当 checkpoint 名）
 MOSS_CKPT_NAME = MOSS_UNET_NAME
 MOSS_SAMPLER = ("res_multistep", "simple")

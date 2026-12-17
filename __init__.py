@@ -8,9 +8,9 @@ ComfyUI-AnimaTool：随 ComfyUI 启动的 Anima Tool Use API
   POST /anima/generate         - 执行生成（body/query 中 workflow 选择工作流，缺省 base）
 
 兼容性接口（保持不变，等价于 workflow 参数的固定写法）：
-  POST /anima/generate_turbo_v1 - Anima Turbo v1.1 生成
+  POST /anima/generate_turbo_v1 - Anima Turbo v1.2 生成
   POST /anima/generate_aesthetic_v1 - Anima Aesthetic v1.1 生成
-  GET  /anima/schema_turbo_v1  - 返回 Turbo v1.1 Schema
+  GET  /anima/schema_turbo_v1  - 返回 Turbo v1.2 Schema
   GET  /anima/schema_aesthetic_v1 - 返回 Aesthetic v1.1 Schema
   GET  /anima/knowledge_new_models - 返回新模型共享专家知识
 
@@ -88,7 +88,7 @@ WORKFLOWS = {
             "prompt_examples": "prompt_examples.md",
         },
     },
-    "turbo_v1.1": {
+    "turbo_v1.2": {
         "description": "AnimaTool 图像生成（Anima 系二次元插画，turbo 快速档）",
         "schema": "tool_schema_simple_turbo.json",
         "knowledge": _TURBO_V1_KNOWLEDGE,
@@ -186,8 +186,8 @@ def _knowledge_response(workflow: str) -> web.Response:
 
 
 def _generate_dispatch(executor: AnimaExecutor, workflow: str, payload: dict):
-    if workflow == "turbo_v1.1":
-        return executor.generate_v2(payload, "turbo1.1")
+    if workflow == "turbo_v1.2":
+        return executor.generate_v2(payload, "turbo1.2")
     if workflow == "fuse":
         return executor.generate_v2(payload, "fuse")
     if workflow == "aesthetic_v1.1":
@@ -321,7 +321,7 @@ def _setup_routes():
     @routes.get("/moss/info")
     async def moss_info(request):
         # 默认值统一从 executor.config 读，避免 info 与实际采样参数漂移
-        from .executor.config import MOSS_CFG, MOSS_UNET_NAME, MOSS_CLIP_NAME, MOSS_CLIP_TYPE, MOSS_VAE_NAME, MOSS_SAMPLER, MOSS_STEPS
+        from .executor.config import MOSS_CFG, MOSS_UNET_NAME, MOSS_CLIP_NAME, MOSS_CLIP_TYPE, MOSS_VAE_NAME, MOSS_SAMPLER, MOSS_STEPS, MOSS_REFERENCE_INFO
 
         return web.json_response({
             "workflow": "moss",
@@ -346,11 +346,7 @@ def _setup_routes():
                 "denoise": 1.0,
                 "shift": 5,
             },
-            "reference": {
-                "fields": ["reference_image", "reference_images"],
-                "mode": "text_encoder_vision",
-                "note": "参考图送 TE 视觉分支（TextEncodeMingImageEdit + Picture N 占位符），每张缩到约 384²，不带 VAE latent，最多 4 张",
-            },
+            "reference": MOSS_REFERENCE_INFO,
             "edit": {
                 "fields": ["edit_image", "edit_denoise"],
                 "mode": "vae_latent",
@@ -412,7 +408,7 @@ def _setup_routes():
             payload = body
 
         try:
-            result = await asyncio.to_thread(executor.generate_v2, payload, "turbo1.1")
+            result = await asyncio.to_thread(executor.generate_v2, payload, "turbo1.2")
         except Exception as e:
             return web.json_response({"error": str(e)}, status=500)
 
@@ -439,7 +435,7 @@ def _setup_routes():
 
     @routes.get("/anima/schema_turbo_v1")
     async def anima_schema_turbo_v1(request):
-        return _schema_response("turbo_v1.1")
+        return _schema_response("turbo_v1.2")
 
     @routes.get("/anima/schema_aesthetic_v1")
     async def anima_schema_aesthetic_v1(request):
@@ -447,7 +443,7 @@ def _setup_routes():
 
     @routes.get("/anima/knowledge_new_models")
     async def anima_knowledge_new_models(request):
-        return _knowledge_response("turbo_v1.1")
+        return _knowledge_response("turbo_v1.2")
 
     # -------------------------
     # 人设库：/anima/characters*（Web 前端、机器人等下游共用）

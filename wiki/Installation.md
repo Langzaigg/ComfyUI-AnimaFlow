@@ -38,16 +38,27 @@ pip install -r ComfyUI-AnimaFlow/requirements.txt
 |------|------|-----------|
 | `anima-base-v1.0.safetensors` | `models/diffusion_models/` | base |
 | `anima29B_v10.safetensors` | `models/diffusion_models/` | anima29 / anima29_turbo |
-| `anima-turbo-v1.1.safetensors` | `models/diffusion_models/` | turbo_v1.1 |
+| `anima-turbo-v1.2.safetensors` | `models/diffusion_models/` | turbo_v1.2（非 b 版） |
 | `anima-aesthetic-v1.1.safetensors` | `models/diffusion_models/` | aesthetic_v1.1 |
-| `anima29b-sm29t-fuse1.2.safetensors` | `models/diffusion_models/` | fuse（融合 UNET v1.2，非官方衍生） |
+| `anima29b-sm29t-fuse1.3.safetensors` | `models/diffusion_models/` | fuse（融合 UNET v1.3，非官方衍生） |
 | `anima29b-turbolora1.1.safetensors` | `models/loras/` | anima29_turbo（强度 0.8，免补丁重映射版） |
 | `Anima_UltraReal_finetune_v3.safetensors` | `models/diffusion_models/` | ultrareal |
 | `silvermoonmixAnima_v2329B.safetensors` | `models/diffusion_models/` | silvermoon |
 | `silvermoonmixAnima_v2329BTurbo.safetensors` | `models/diffusion_models/` | silvermoon_turbo |
 | `cyberrealisticAnima_v70Turbo_bf16.safetensors` | `models/diffusion_models/` | cyberreal |
 
-> **非官方衍生模型下载**：fuse 融合 UNET 与 Turbo LoRA 重映射版（v1.1）发布于 [Langzaigg/anima29b-turbo1.1-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo1.1-unofficial)；原始出处为 [SilvermoonMix Anima Evolved](https://civitai.com/models/2639339/silvermoonmix-anima-evolved) 与 [Turbo-ANIMA](https://civitai.com/models/2619830/turbo-for-anima-less-steps)，CircleStone 非商业许可。旧版 v1.0（已过期）在 [Langzaigg/anima29b-turbo-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo-unofficial)。
+> **模型下载**：独立 Turbo v1.2 来自 [circlestone-labs/Anima](https://huggingface.co/circlestone-labs/Anima)（`split_files/diffusion_models/anima-turbo-v1.2.safetensors`）。现行 fuse v1.3 与旧版 v1.2/v1.0 发布于 [Langzaigg/anima29b-turbo-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo-unofficial)；Turbo LoRA 重映射版与 fuse v1.1 存档于 [Langzaigg/anima29b-turbo1.1-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo1.1-unofficial)。衍生模型原始出处为 [SilvermoonMix Anima Evolved](https://civitai.com/models/2639339/silvermoonmix-anima-evolved)、Anima Turbo v1.2b 与 [Turbo-ANIMA](https://civitai.com/models/2619830/turbo-for-anima-less-steps)，遵循 CircleStone 非商业许可。
+
+### MOSS 图片生成和编辑
+
+| 文件 | ComfyUI 目录 | 用途 |
+|---|---|---|
+| [`moss_anime_turbo_aio_v1.3_bf16_diffusion.safetensors`](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | `models/diffusion_models/` | 默认扩散模型 |
+| `mossImage_sft_txt_int8.safetensors` | `models/text_encoders/` | Qwen3.5-9B INT8 文本编码器 |
+| `flux2-vae.safetensors` | `models/vae/` | FLUX.2 VAE |
+| [`moss_image_edit_lora_bf16.safetensors`](https://huggingface.co/PedroMarinhoDev/Moss-Image-Edit-ComfyUI) | `models/loras/` | 默认参考图模式 `chinoll` |
+
+默认参考图流程使用 ComfyUI 自带的 `TextEncodeMOSSImageEdit` 和 `LoraLoaderModelOnly`。在 ComfyUI 0.49.2 上已验证。重启后访问 `/moss/info` 检查权重名及采样默认值。只做文生图、VAE 底图重绘或 `vision` 语义参考时可以省略编辑 LoRA。
 
 ### 下载方式
 

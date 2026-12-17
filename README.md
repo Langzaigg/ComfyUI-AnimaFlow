@@ -35,7 +35,8 @@ pip install -r ComfyUI-AnimaFlow/requirements.txt
 |------|------|------|
 | `anima-preview.safetensors` | `models/diffusion_models/` | Anima base UNET |
 | `anima29B_v10.safetensors` | `models/diffusion_models/` | Anima 2.9B UNET |
-| `anima29b-sm29t-fuse1.2.safetensors` | `models/diffusion_models/` | fuse 融合 UNET v1.2（v1.1 融合 NextGen 2.9bV1 LoRA@0.3，非官方衍生） |
+| [`anima-turbo-v1.2.safetensors`](https://huggingface.co/circlestone-labs/Anima) | `models/diffusion_models/` | turbo_v1.2 独立 Turbo UNET v1.2（非 b 版） |
+| [`anima29b-sm29t-fuse1.3.safetensors`](https://huggingface.co/Langzaigg/anima29b-turbo-unofficial) | `models/diffusion_models/` | fuse 融合 UNET v1.3（Silvermoon29 Turbo × Turbo v1.2b@0.8 + NextGen 2.9bV1 LoRA@0.6，非官方衍生） |
 | `anima29b-turbolora1.1.safetensors` | `models/loras/` | anima29_turbo 的 Turbo LoRA v1.1（强度 0.8，免补丁重映射版，非官方衍生） |
 | `qwen_3_06b_base.safetensors` | `models/text_encoders/` | Qwen3 CLIP |
 | `qwen_image_vae.safetensors` | `models/vae/` | VAE |
@@ -43,8 +44,9 @@ pip install -r ComfyUI-AnimaFlow/requirements.txt
 | [`moss_anime_turbo_aio_v1.3_int8_convrot_diffusion.safetensors`](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | `models/diffusion_models/` | MOSS Anime Turbo AIO v1.3 的 INT8 ConvRot 低显存变体 |
 | `mossImage_sft_txt_int8.safetensors` | `models/text_encoders/` | MOSS-Image Qwen3.5-9B INT8 文本编码器（`type=moss_image`） |
 | `flux2-vae.safetensors` | `models/vae/` | MOSS-Image / FLUX.2 VAE |
+| [`moss_image_edit_lora_bf16.safetensors`](https://huggingface.co/PedroMarinhoDev/Moss-Image-Edit-ComfyUI) | `models/loras/` | MOSS 默认参考图模式 `chinoll` 使用的编辑 LoRA |
 
-模型下载：[circlestone-labs/Anima on Hugging Face](https://huggingface.co/circlestone-labs/Anima)（base）、[Gazingstars123/Anima-2.9B](https://huggingface.co/Gazingstars123/Anima-2.9B)（2.9B）、[Turbo-ANIMA on Civitai](https://civitai.com/models/2619830/turbo-for-anima-less-steps)（Turbo LoRA 原始出处）、[SilvermoonMix Anima Evolved on Civitai](https://civitai.com/models/2639339/silvermoonmix-anima-evolved)（silvermoon / fuse v1.1 融合基底）。fuse 融合 UNET 与 Turbo LoRA 重映射版为本项目的**非官方**融合/重映射衍生（CircleStone 非商业许可）：fuse v1.2（现行）与 fuse v1.0（已过期）发布于 [Langzaigg/anima29b-turbo-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo-unofficial)；fuse v1.1 / Turbo LoRA v1.1 存档于 [Langzaigg/anima29b-turbo1.1-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo1.1-unofficial)（已废弃）。MOSS 当前默认 **MOSS Anime Turbo AIO v1.3** 发布于 [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio)，v1.2 BF16 / INT8 也在该仓库保留；v1.1 BF16 / INT8 变体存档于 [Langzaigg/moss_anime_turbo_merged](https://huggingface.co/Langzaigg/moss_anime_turbo_merged)，旧 AIO INT8 版本存档于 [Langzaigg/moss-image-anime-turbo](https://huggingface.co/Langzaigg/moss-image-anime-turbo)。各工作流对应的具体模型文件见其 schema / knowledge 文档。
+模型下载：[circlestone-labs/Anima on Hugging Face](https://huggingface.co/circlestone-labs/Anima)（base 与独立 Turbo v1.2）、[Gazingstars123/Anima-2.9B](https://huggingface.co/Gazingstars123/Anima-2.9B)（2.9B）、[Turbo-ANIMA on Civitai](https://civitai.com/models/2619830/turbo-for-anima-less-steps)（Turbo LoRA 原始出处）、[SilvermoonMix Anima Evolved on Civitai](https://civitai.com/models/2639339/silvermoonmix-anima-evolved)（silvermoon / fuse 融合基底）。fuse 融合 UNET 与 Turbo LoRA 重映射版为本项目的**非官方**融合/重映射衍生（CircleStone 非商业许可）：fuse v1.3（现行）、v1.2 与 v1.0 存档发布于 [Langzaigg/anima29b-turbo-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo-unofficial)；fuse v1.1 / Turbo LoRA v1.1 存档于 [Langzaigg/anima29b-turbo1.1-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo1.1-unofficial)（已废弃）。MOSS 当前默认 **MOSS Anime Turbo AIO v1.3** 发布于 [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio)，v1.2 BF16 / INT8 也在该仓库保留；v1.1 BF16 / INT8 变体存档于 [Langzaigg/moss_anime_turbo_merged](https://huggingface.co/Langzaigg/moss_anime_turbo_merged)，旧 AIO INT8 版本存档于 [Langzaigg/moss-image-anime-turbo](https://huggingface.co/Langzaigg/moss-image-anime-turbo)。各工作流对应的具体模型文件见其 schema / knowledge 文档。
 
 ## 使用
 
@@ -95,15 +97,14 @@ curl -X POST "http://127.0.0.1:8188/anima/generate" \
 
 #### MOSS-Image（独立接口 `/moss/*`）
 
-MOSS-Image 是 OpenMOSS 的 5B DiT，提示词是 **Layout JSON**（整体描述 + 每个角色/物件/文字的像素框位），
-和 Anima 系的 tag 字段不是一回事，所以**没有并进上面的 workflow 注册表**，而是单独一组接口：
+MOSS-Image 使用独立的 `/moss/*` 接口。普通生成可用 tag 和自然语言，漫画分格可加 `elements` 指定框位。编辑图片时可直接描述要修改的部分。
 
 | 路由 | 方法 | 说明 |
 |------|------|------|
-| `/moss/info` | GET | 模型文件、官方推荐采样参数、接口清单 |
-| `/moss/schema` | GET | Tool Schema（`prompt` + `elements` 结构化框位） |
+| `/moss/info` | GET | 模型文件、参考图模式、默认采样参数、接口清单 |
+| `/moss/schema` | GET | 当前参数、可选值与默认值 |
 | `/moss/knowledge` | GET | 专家知识（框位规则、文字渲染、分格写法、示例） |
-| `/moss/generate` | POST | 生成（Layout JSON 或纯 caption） |
+| `/moss/generate` | POST | 文生图、Layout、参考图编辑和底图重绘 |
 
 ```bash
 # 四格漫画：prompt 描述整页，elements 给出每格与每句台词的位置
@@ -127,12 +128,18 @@ curl -X POST "http://127.0.0.1:8188/moss/generate" \
 - 框位用**画布左上角原点的像素** `[x1, y1, x2, y2]`，服务端换算成模型要求的 `abs_centralized` / `yxyx`。
 - 要渲染的字必须放在 `elements[].text`（`label: "text"`）；宽高是 16 的倍数，约 1MP 最稳。
 - 项目默认 4 步 / CFG 1 / `res_multistep` + `simple`（新版模型 19 场景实测的质量/速度折中），无负面；备选 `euler` + `simple`，官方推荐 8 步。不写 `elements` 时退化为纯文本提示词。
-- **参考图**：`reference_image`（单张）/ `reference_images`（最多 4 张）。
-  MOSS 的 Qwen3.5 文本编码器是多模态的，参考图走 TE 的视觉分支（`TextEncodeMingImageEdit`），
-  提示词里自动补 `Picture N: <|vision_start|><|image_pad|><|vision_end|>` 占位符，每张缩到约 384²；
-  不带 VAE latent，属于「带参考的生图」而非身份锁定，主体外观仍要写进 `prompt` 与 `caption`。
+- **参考图**使用 `reference_image` 或 `reference_images`，合计最多 4 张。默认 `reference_mode: "chinoll"` 通过 ComfyUI 原生 `TextEncodeMOSSImageEdit` 编辑首图，适合换色、添加配饰和调整背景。所需 LoRA 见上面的模型表。
+  需要大幅改变姿势、视角或分镜时，可传 `reference_mode: "vision"` 使用原来的视觉参考流程。
 - 也接受官方 prompt skill 的草稿格式（`summary` + `items`），字段名会自动归一。
 - 独立 FastAPI（方式 3）与 MCP（`generate_moss_image` 工具）提供同样的能力。
+
+将 `artist.png` 放进 ComfyUI 的 `input/` 后可以直接试一次局部改色。
+
+```bash
+curl -X POST "http://127.0.0.1:8188/moss/generate" \
+  -H "Content-Type: application/json" \
+  -d '{"reference_image":"artist.png","nltags":"只把黄色大衣改成深青色，保留人物五官、帽子、画册和背景。","steps":4,"cfg":1}'
+```
 
 ### XPU 设备守护（DEVICE_LOST 自动重启）
 
@@ -256,10 +263,10 @@ MCP 客户端直接让 AI 调用 `reverse_tag_image` 工具（`image_path` / `im
 | 工作流 | 说明 |
 |--------|------|
 | `anima29_turbo` | Anima 2.9B + Turbo LoRA v1.1（默认 8 步）——速度优先推荐 |
-| `fuse` | Silvermoon29 Turbo × turbo 1.1 融合 UNET v1.2（默认 10 步，cfg 固定 1，Euler a，无负面） |
+| `fuse` | Silvermoon29 Turbo × turbo 1.2b@0.8 融合 UNET v1.3 + NextGen LoRA@0.6（默认 10 步，cfg 固定 1，Euler a，无负面） |
 | `anima29` | Anima 2.9B 完整 UNET（cfg 3.5-5，默认 30 步）——质量优先 |
 | `base` | Anima base 1.0 完整字段工作流（默认） |
-| `turbo_v1.1` / `aesthetic_v1.1` | Turbo 1.1 独立 UNET / Aesthetic 1.1 高质量微调 |
+| `turbo_v1.2` / `aesthetic_v1.1` | Turbo 1.2 独立 UNET（非 b 版）/ Aesthetic 1.1 高质量微调 |
 | `ultrareal` / `silvermoon` / `silvermoon_turbo` | 写实照片风微调 / Silvermoon 混合模型（24 步）/ 其 Turbo 变体（10 步 cfg 1） |
 | `cyberreal` | CyberRealistic Anima v7.0 Turbo（写实插画微调，默认 10 步 cfg 1，euler） |
 
@@ -275,9 +282,9 @@ MCP 客户端直接让 AI 调用 `reverse_tag_image` 工具（`image_path` / `im
 
 - `anima29`：细节刻画与复杂构图突出；代价是 30 步起步、BF16 显存约 16GB。适合最终成稿。
 - `anima29_turbo`：8 步出图，速度最快档。负面首选**正向写法**规避；管不住的元素写 `neg`（默认以 cfg 1.2 生效），不写 neg 时默认 cfg 1.0。适合快速迭代、聊天实时出图。
-- `fuse`：Silvermoon29 Turbo 与 turbo 1.1 的融合 UNET，10 步 Euler a + normal，cfg 固定 1、无负面；提示词走 turbo 体系（质量词有效）。现行 v1.2 在 v1.1 上融合 NextGen 2.9bV1 LoRA@0.3。
+- `fuse`：Silvermoon29 Turbo 与 turbo 1.2b 按 0.2/0.8 融合共享块，再融合 NextGen 2.9bV1 LoRA@0.6；10 步 Euler a + normal，cfg 固定 1、无负面，提示词走 turbo 体系（质量词有效）。现行 v1.3 经 Turbo 比例与 NextGen 0.3/0.5/0.6 同 seed 横评选定。
 
-fuse 示例（v1.1 时期出图；v1.2 沿用同采样参数，仅融合 NextGen LoRA）：
+fuse 早期 v1.1 示例（仅作提示词与构图参考；现行 v1.3 配方见上）：
 
 ![Fuse v1.1 示例：野餐](assets/example_fuse11_picnic.png)
 ![Fuse v1.1 示例：兔酱秋装](assets/example_fuse11_tuchan_autumn.png)
@@ -285,7 +292,7 @@ fuse 示例（v1.1 时期出图；v1.2 沿用同采样参数，仅融合 NextGen
 **经典系列（base 1.0 谱系）**——提示词为 tag 系规范：质量/年份/安全标签必备，画师必须带 `@`：
 
 - `base`：字段最完整的工作流（默认），提示词体系最成熟，兼容性最好。
-- `turbo_v1.1`：独立 Turbo 1.1 UNET，8-12 步，画风偏经典日系。
+- `turbo_v1.2`：独立 Turbo 1.2 UNET（非 b 版），8-12 步，画风偏经典日系。
 - `aesthetic_v1.1`：Aesthetic 1.1 高质量微调（20-60 步），适合慢工出细活。
 - `ultrareal`：写实照片风微调，提示词为「@前缀标签 + 自然语言 + @年份/score 后缀」三段式，与其他工作流差异最大。
 - `silvermoon`：混合模型（24 步），score_N 质量前缀，画面明亮清透，介于动漫与半写实之间。
@@ -318,7 +325,7 @@ fuse 示例（v1.1 时期出图；v1.2 沿用同采样参数，仅融合 NextGen
 ## 相关项目
 
 - [anima29b-turbo1.1-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo1.1-unofficial)：本项目发布的 fuse 融合 UNET v1.1（`anima29b-sm29t-fuse1.1`，[SilvermoonMix Anima Evolved](https://civitai.com/models/2639339/silvermoonmix-anima-evolved) × anima-turbo 衍生）与 Turbo LoRA v1.1（`anima29b-turbolora1.1`，[Turbo-ANIMA](https://civitai.com/models/2619830/turbo-for-anima-less-steps) v4 重映射版）——非官方融合/重映射衍生，CircleStone 非商业许可
-- [anima29b-turbo-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo-unofficial)：v1.0 旧版（fuse1.0 融合 UNET `anima29b-p1-turbo1.1` 与 `anima29b-turbo-v2.9-remap` LoRA，已过期）——非官方拼接/重映射衍生，CircleStone 非商业许可
+- [anima29b-turbo-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo-unofficial)：现行 fuse v1.3（`anima29b-sm29t-fuse1.3`）及 v1.2/v1.0 历史权重、v2.9 重映射 LoRA——非官方拼接/融合/重映射衍生，CircleStone 非商业许可
 - [SillyTavern MCP Client](https://github.com/Moeblack/sillytavern-mcp-client)：酒馆 MCP 客户端（stdio + Streamable HTTP）
 - [SillyTavern Tool Use Fix](https://github.com/Moeblack/sillytavern-tooluse-fix)：工具调用体验修复
 - [AnimaLoraToolkit](https://github.com/Moeblack/AnimaLoraToolkit)：Anima LoRA/LoKr 训练工具，产物可直接配合本工具 `loras` 参数使用
