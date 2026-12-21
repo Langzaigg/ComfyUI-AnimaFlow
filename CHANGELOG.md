@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **MOSS Anime Turbo AIO v2.0s（2026-12-21）**: 默认 DiT 换为 `moss_anime_turbo_aio_v2.0s_int8_convrot_diffusion.safetensors`（二次元画风微调版，Turbo 与 NSFW 向 adapter 已融合进权重；BF16 版同名可选），默认采样由 `res_multistep + simple` 改为 `euler + simple`，默认步数由 4 调整为 8（建议范围 4-10，4 步可作快速档），CFG 1.0 不变。使用 HF 模型卡 4 个发布场景同提示词、同 seed 测试，`euler` 相比 `res_multistep` 在发色、服装还原和色彩明度上更稳；19 场景全量回归 19/19 成功，INT8 版另过 4 场景冒烟。权重发布于 [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio)，v1.3 / v1.2 文件继续保留。INT8 DiT 默认后跨任务前置卸载不再必需（`ANIMATOOL_UNLOAD_ON_MODEL_SWITCH` 保持关闭，功能保留为可选）。
+
 - **MOSS 参考图编辑（2026-12-17）**。带参考图的请求默认通过 ComfyUI 原生 `TextEncodeMOSSImageEdit` 和 chinoll 编辑 LoRA 保留首图构图，支持 1 到 4 张图。默认使用 4 步、CFG 1、`res_multistep` 和 `simple`。需要原有视觉参考行为的调用方可传 `reference_mode="vision"`。安装和迁移步骤见 [迁移指南](MIGRATION.md)。
 
 ### Added
@@ -19,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **工作流清理与版本命名修正（2026-11-24）**: 移除 `fuse1.0`、`anima29_rdbt`、`aura`、`aura-speed` 及其执行器预设、schema、knowledge、专用测试和本地权重。Turbo / Aesthetic 公开工作流更正为 `turbo_v1.1` / `aesthetic_v1.1`，内部预设为 `turbo1.1` / `aesthetic1.1`，与实际模型文件一致；旧 `_v1` 兼容端点路径保留。
 
-- **MOSS Anime Turbo AIO v1.2（2026-11-24）**: 默认 DiT 换为 `moss_anime_turbo_aio_v1.2_bf16_diffusion.safetensors`，配方为 MossYume + DMD2@1.0 + pussy@0.3 + cute-anime DoRA@0.3。两种 Turbo 基底、pussy 0.3/0.7 与 cute 叠加方案均在同一 19 场景库以 4 步、CFG 1、`res_multistep + simple`、固定 seed 完成横评，最终采用 pussy 0.3 + cute 0.3。BF16 与 INT8 ConvRot 发布于 [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio)。MOSS 前置卸载改为独立队列节点，在主任务前顺序释放模型和显存，不再因队列非空拒绝提交；此功能默认关闭，本机通过 `ANIMATOOL_UNLOAD_ON_MODEL_SWITCH=1` 开启。
+- **MOSS Anime Turbo AIO v1.2（2026-11-24）**: 默认 DiT 换为 `moss_anime_turbo_aio_v1.2_bf16_diffusion.safetensors`，配方为 MossYume + DMD2@1.0 + pussy@0.3 + cute-anime DoRA@0.3。两种 Turbo 基底、pussy 0.3/0.7 与 cute 叠加方案均在同一 19 场景库以 4 步、CFG 1、`res_multistep + simple`、固定 seed 完成横评，最终采用 pussy 0.3 + cute 0.3。BF16 与 INT8 ConvRot 发布于 [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio)。MOSS 前置卸载改为独立队列节点，在主任务前顺序释放模型和显存，不再因队列非空拒绝提交；此功能默认关闭，可通过 `ANIMATOOL_UNLOAD_ON_MODEL_SWITCH=1` 开启。
 
 - **MOSS BF16 三段式工作流与横评（2026-10-26）**: 默认 DiT 换为 `moss_anime_bf16_diffusion.safetensors`，改用 `UNETLoader + CLIPLoader(type=moss_image) + VAELoader` 分别加载 DiT、INT8 TE 与 FLUX.2 VAE；旧 AIO INT8 保留为历史版本。19 个同 seed 场景最终全部成功（一次设备丢失后重启续跑），相对旧版目检 14 项更好、1 项更差、4 项持平，中位耗时 27.4s 对 28.2s。默认继续使用 `res_multistep + simple + 4 步`。结果：`examples/results/moss_res_multistep_s4_20261026_153414/`。同时发布低显存变体 `moss_anime_int8_convrot_diffusion.safetensors`，已完成一次 4 步生成实测。
 
@@ -38,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **图像反推改纯 CPU（2026-10-22）**: `tagger/service.py` 的 `_resolve_device()` 固定返回 `cpu`，去掉 XPU/CUDA 探测与 `ANIMA_TAGGER_DEVICE` 覆盖。反推是偶发调用，不值得占显存；Arc 上 MOSS 这类大模型会把 16GB 显存吃到见底，反推再抢显存容易把驱动推到 `DEVICE_LOST`。
 
 - **MOSS-Image 独立接口 `/moss/*`（2026-10-22）**: 接入 `moss_image_sft_turbo_int8_convrot_aio.safetensors`（单文件 AIO：DiT INT8 ConvRot + Qwen3.5-9B TE + FLUX.2 VAE）。与 Anima 系**不共用** `/anima/*` 的 workflow 注册表：MOSS 的提示词是 Layout JSON（`summary` + `items` + 像素框位），不是 tag 字段。新增 `GET /moss/info`、`GET /moss/schema`、`GET /moss/knowledge`、`POST /moss/generate`（FastAPI 独立服务同名路由，MCP 工具 `generate_moss_image`）；`schemas/tool_schema_moss.json` + `knowledge/moss_expert.md` / `moss_examples.md`（由官方 prompt skill 与 USERGUIDE 整理）；`executor/workflow_template_moss.json`；执行器新增 `compile_moss_layout()`（把顶左像素 `xyxy` 草稿编译成 `abs_centralized` / `yxyx`，算法与官方 `compile_prompt.py` 逐位一致）、`_inject_moss()`、`generate_moss()`，历史记录独立存 `outputs/history_moss.jsonl`。官方推荐采样：8 步 / CFG 1 / `euler` + `simple` / 无负面。
-- **MOSS 参考图（TE 视觉分支，2026-10-22）**: `reference_image` / `reference_images`（最多 4 张）。参考图走文本编码器视觉分支 `TextEncodeMingImageEdit`，提示词自动补 Qwen 模板占位符 `Picture N: <|vision_start|><|image_pad|><|vision_end|>`，每张缩到约 384²（`ImageScaleToTotalPixels`，0.147456 MP，保留比例），不带 VAE latent、负向保持纯文本。本机绝对路径按内容哈希复制进 ComfyUI input 目录。实现方案对照 `Langzaigg/minimax-h3-onepage-studio` 的多图接入提交，先用原始工作流验证（角色 + 道具双图四格漫画）再落到插件。
+- **MOSS 参考图（TE 视觉分支，2026-10-22）**: `reference_image` / `reference_images`（最多 4 张）。参考图走文本编码器视觉分支 `TextEncodeMingImageEdit`，提示词自动补 Qwen 模板占位符 `Picture N: <|vision_start|><|image_pad|><|vision_end|>`，每张缩到约 384²（`ImageScaleToTotalPixels`，0.147456 MP，保留比例），不带 VAE latent、负向保持纯文本。本地绝对路径按内容哈希复制进 ComfyUI input 目录。实现方案对照 `Langzaigg/minimax-h3-onepage-studio` 的多图接入提交，先用原始工作流验证（角色 + 道具双图四格漫画）再落到插件。
 
 - **fuse v1.2 衍生模型发布（2026-10-12）**: `fuse` 预设换用融合 UNET `anima29b-sm29t-fuse1.2.safetensors`（fuse v1.1 融合 NextGen 2.9bV1 LoRA@0.3，`examples/merge_fuse_nextgen_1_2.py` 本地生成）。横评 `examples/nextgen_lora_strength_test.py`：0.2/0.3/0.6 三强度 × 8 场景（4 SFW + 4 NSFW）同 seed 对照，结论——NSFW 解剖部位清晰度/准确度随强度提升、无打码/审查倾向，SFW 构图与人物遵循全部无带偏；0.3 为甜区（0.6 偶发非指令小道具、阴影偏移略增）。采样参数不变（10 步、cfg 固定 1.0、Euler a + normal、无负面），烟测见 `outputs/2026-10/Fuse12Smoke_*`。
 
@@ -111,7 +113,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **fuse 融合强度 NSFW 复评（r080/r090/r100）**: `examples/turbo_fusion_r090_test.py` 追加 r090（turbo 权重 0.9）变体，三权重 × cfg1.2/cfg1.0 裸奔 × 4 NSFW 场景同 seed 对比。结论：马赛克/黑条 24 张全程零发作；假签名/logo 的决定性因素是 cfg 1.2 负面分支而非配比（cfg1.0 裸奔三权重在画师场景全部发作、程度相当，cfg1.2 全部干净）；人体解剖细节三方同档，0.9 无可辨收益——维持 r080 转正不变，`anima29b-p1-turbo1.1.safetensors` 内容与 fuse 预设均不动。报告：`examples/results/turbo_fusion_r090_20260828_093043/report.md`。
 - **turbo 系 cfg 1.2 负面分支**: turbo_v1 / anima29_turbo / fuse / anima29_rdbt 的 cfg 范围统一为 1.0-1.6；payload 不写 `neg` 时默认 cfg 1.0（负面惰性），写 `neg` 时默认 cfg 1.2 使负面生效（预设级 `cfg_neg`；fuse 因内置负面常驻，默认即 1.2）。v2.9 LoRA 对照探针：cfg1.2+文字类负面 2 胜 5 平 0 负、零副作用。报告：`examples/results/turbo29_neg_20260827_143016/report.md`。
 - **Turbo-ANIMA-v2.9 LoRA 离线重映射产物**: `examples/remap_turbo_lora_29b.py` 按 2.9B 深度扩展布局（28→40 块，插入索引 2,5,8,11,14,17,21,24,27,30,33,36）把 28 块 Turbo LoRA 离线重写为 40 块布局 `anima29b-turbo-v2.9-remap.safetensors`，免 ComfyUI-Anima-2.9B-loraPatch 运行时补丁；全场景 A/B（`examples/lora_remap_ab_test.py`，6 场景含 3 NSFW）同 seed 逐像素一致，耗时同档。报告：`examples/results/lora_remap_ab_20260828_105803/report.md`。测试注册表条目 `anima29_turboani29_remap`（payload `lora_name` 覆盖即用）。
-- **fuse / 重映射 LoRA 发布工程（非官方拼接/重映射衍生）**: Hugging Face 仓库已发布 <https://huggingface.co/Langzaigg/anima29b-turbo-unofficial>（本地工程 `D:\ComfyUI\dev\huggingface\anima29b-turbo-unofficial\`，融合 UNET + 重映射 LoRA 双产物）；Civitai 拆分为两个独立工程 `D:\ComfyUI\dev\civitai\anima29b-p1-turbo1.1-unofficial-merge\`（完整模型，fuse 工作流同款）与 `D:\ComfyUI\dev\civitai\anima29b-turbo-v2.9-remap-unofficial\`（LoRA，配合原版 2.9B），各含示例图（PNG 内嵌工作流）与说明文档；许可遵循上游 CircleStone Labs Non-Commercial License。
+- **fuse / 重映射 LoRA 发布工程（非官方拼接/重映射衍生）**: Hugging Face 仓库已发布 <https://huggingface.co/Langzaigg/anima29b-turbo-unofficial>（融合 UNET + 重映射 LoRA 双产物）；Civitai 拆分为两个独立工程发布（完整模型，fuse 工作流同款 / LoRA，配合原版 2.9B），各含示例图（PNG 内嵌工作流）与说明文档；许可遵循上游 CircleStone Labs Non-Commercial License。
 
 ### Changed
 

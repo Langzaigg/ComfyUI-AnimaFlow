@@ -54,7 +54,7 @@ class RerollRequest(BaseModel):
 
 class ReverseTagRequest(BaseModel):
     image_base64: Optional[str] = Field(default=None, description="base64 图片（可带 data: 前缀）")
-    image_path: Optional[str] = Field(default=None, description="本机图片路径（与 image_base64 二选一）")
+    image_path: Optional[str] = Field(default=None, description="本地图片路径（与 image_base64 二选一）")
     general_threshold: Optional[float] = Field(default=None, description="一般标签阈值（默认 0.35）")
     character_threshold: Optional[float] = Field(default=None, description="角色标签阈值（默认 0.75）")
     rating_threshold: Optional[float] = Field(default=None, description="分级标签阈值（默认 0.35）")

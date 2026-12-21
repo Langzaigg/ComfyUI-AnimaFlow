@@ -17,6 +17,9 @@ model_repos/
 # Agent workspace
 .workbuddy/
 
+# 本机环境备忘（不上仓库）
+AGENTS.md
+
 # Python
 __pycache__/
 *.py[cod]

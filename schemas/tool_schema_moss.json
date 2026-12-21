@@ -126,10 +126,10 @@
       },
       "steps": {
         "type": "integer",
-        "description": "采样步数（4-12）。项目默认 4 步并配 res_multistep + simple（新版模型 19 场景实测的质量/速度折中）；官方推荐 8 步 euler + simple。",
-        "default": 4,
+        "description": "采样步数（4-10）。项目默认 8 步并配 euler + simple；4 步可作快速档；备选 res_multistep + simple。",
+        "default": 8,
         "minimum": 4,
-        "maximum": 12
+        "maximum": 10
       },
       "cfg": {
         "type": "number",
@@ -167,7 +167,7 @@
       },
       "reference_image": {
         "type": "string",
-        "description": "首张参考图。填 ComfyUI input 目录内的文件名或本机绝对路径。默认模式下作为编辑源图，建议让输出宽高比与它一致。",
+        "description": "首张参考图。填 ComfyUI input 目录内的文件名或本地绝对路径。默认模式下作为编辑源图，建议让输出宽高比与它一致。",
         "default": ""
       },
       "reference_images": {
@@ -180,7 +180,7 @@
       },
       "edit_image": {
         "type": "string",
-        "description": "可选的改图底图。填 ComfyUI input 目录内的文件名或本机绝对路径。底图经 VAE 编码后作为采样起点，重绘幅度由 edit_denoise 控制，可与参考图同时使用。",
+        "description": "可选的改图底图。填 ComfyUI input 目录内的文件名或本地绝对路径。底图经 VAE 编码后作为采样起点，重绘幅度由 edit_denoise 控制，可与参考图同时使用。",
         "default": ""
       },
       "edit_denoise": {

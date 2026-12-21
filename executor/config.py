@@ -103,11 +103,13 @@ CYBERREAL_STEPS = 10
 CYBERREAL_CFG = 1.0
 
 # MOSS-Image：拆成三段加载（UNETLoader + CLIPLoader + VAELoader），改权重只需换 diffusion 文件。
-# MOSS Anime Turbo AIO v1.3 = MossYume v02 + DMD2(1.0) + pussy(0.3) + cute-anime DoRA(0.2)。
+# MOSS Anime Turbo AIO v2.0s：二次元画风微调版 MOSS-Image DiT，
+# Turbo 与 NSFW 向 adapter 已融合进权重，无需运行时 LoRA。
+# 默认使用 INT8 ConvRot 版（DiT 体积/显存约为 BF16 一半）；追求极限精度可换 BF16 同名文件。
 # TE = Qwen3.5-9B int8 ConvRot（type=moss_image）；VAE = FLUX.2 VAE。
 # 独立接口 /moss/*，不进 Anima 工作流注册表：提示词是 Layout JSON，不是 tag 系写法。
-# 官方推荐 CFG 1、8 步、euler + simple、无负面；项目默认 4 步 res_multistep + simple。
-MOSS_UNET_NAME = "moss_anime_turbo_aio_v1.3_bf16_diffusion.safetensors"
+# 建议 8 步（范围 4-10）、euler + simple、CFG 1、无负面；4 步为快速档。
+MOSS_UNET_NAME = "moss_anime_turbo_aio_v2.0s_int8_convrot_diffusion.safetensors"
 MOSS_CLIP_NAME = "mossImage_sft_txt_int8.safetensors"
 MOSS_CLIP_TYPE = "moss_image"
 MOSS_VAE_NAME = "flux2-vae.safetensors"
@@ -121,8 +123,8 @@ MOSS_REFERENCE_INFO = {
 }
 # 兼容旧引用（历史代码/接口把它当 checkpoint 名）
 MOSS_CKPT_NAME = MOSS_UNET_NAME
-MOSS_SAMPLER = ("res_multistep", "simple")
-MOSS_STEPS = 4
+MOSS_SAMPLER = ("euler", "simple")
+MOSS_STEPS = 8
 MOSS_CFG = 1.0
 
 
@@ -201,7 +203,8 @@ class AnimaToolConfig:
         )
     )
     # 可选：MOSS 每次生成、Anima 跨模型族切换时，在主任务前插入独立卸载节点。
-    # 默认关闭；本机通过 ANIMATOOL_UNLOAD_ON_MODEL_SWITCH=1 开启。
+    # 默认关闭。v2.0s 默认 INT8 DiT 后显存余量充足，通常不再需要；仅 BF16 版或
+    # 极小显存场景通过 ANIMATOOL_UNLOAD_ON_MODEL_SWITCH=1 手动开启。
     unload_on_model_switch: bool = field(
         default_factory=lambda: _get_env_bool("ANIMATOOL_UNLOAD_ON_MODEL_SWITCH", False)
     )

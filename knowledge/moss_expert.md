@@ -1,8 +1,8 @@
-# MOSS Anime Turbo AIO v1.3 提示词规范
+# MOSS Anime Turbo AIO v2.0s 提示词规范
 
 OpenMOSS 的 5B 单流 DiT（FLUX.2 latent 空间 + Qwen3.5-9B 文本编码器 + FLUX.2 VAE）。
-本项目默认使用 `moss_anime_turbo_aio_v1.3_bf16_diffusion.safetensors`：MossYume v02 BF16 基底融合
-DMD2 Turbo（1.0）、`moss_pussy_lora_v2.0`（0.3）与 `moss-cute-anime`（DoRA，0.2），
+本项目默认使用 `moss_anime_turbo_aio_v2.0s_int8_convrot_diffusion.safetensors`（INT8 ConvRot；追求极限精度可换同名 BF16 版）：
+二次元画风微调 DiT，权重内已融合 Turbo 与 NSFW 向 adapter，
 配 Qwen3.5 INT8 TE 与 FLUX.2 VAE。这里的 AIO 指整套生成配方；本文件是 DiT 分量，TE 与 VAE 分开加载。
 两个卖点是**原生 Layout 框位控制**与**画面内字面文字渲染**。
 
@@ -48,6 +48,13 @@ masterpiece, best quality, score_8, highres, year 2026, safe
 - 多角色时 `appearance` 留空，`nltags` 里逐角色就近描述外貌（"The girl with crimson hair and wolf ears…"），
   不要用「左边是谁、右边是谁」这种位置分割。
 - 想要干净背景：写 `simple background`（正向），而不是把 "no background" 塞进负面。
+
+## 提示词写法实测（Turbo4 参考包）
+
+- 同一画面用 tag 堆叠 / 英文整句 / 中文短句 / 极简 brief 都能出图；带 `@<画师>, <作品>, <角色>` 身份前缀时画风与角色还原更稳。
+- 多物件互动（倒茶、系围巾等）用自然语言写清因果与方位：谁的手、做什么、物体在哪个位置，比堆 tag 稳。
+- 多角色把各自外貌、动作就近写进各自分句，配 on the left / on the right 位置词。
+- 要摆准手与物体接触点时走 Layout：`summary` 写整图氛围，`items` 拆主体/肢体/道具小框，caption 用 "Belongs to the same person" 标明归属（见下节）。
 
 ## Layout 模式（框位控制）
 
@@ -100,9 +107,9 @@ masterpiece, best quality, score_8, highres, year 2026, safe
 
 ## 采样参数
 
-项目默认 steps 4（4-12），CFG 1.0（1.0-1.6），`res_multistep` + `simple`，denoise 1.0。shift 固定 5 由模型侧自动应用。
-新版模型 19 场景同 seed 实测中，4/6 步质量接近；res_multistep 4 步与 euler 4 步耗时同档、部分细节略清楚，中位耗时约 28.2s（euler 4/6 步为 27.5/34.3s）。备选组合为 `euler` + `simple`；官方推荐 8 步。
-turbo 蒸馏权重**不要**开到 20-50 步。
+项目默认 steps 8（建议范围 4-10），CFG 1.0（1.0-1.6），`euler` + `simple`，denoise 1.0。shift 固定 5 由模型侧自动应用。
+同 seed 对比中 `euler` 比 `res_multistep` 色彩更亮、发色与服装还原更稳；4 步可作快速档（约省一半时间），最终成图建议 8 步。备选组合为 `res_multistep` + `simple`。
+turbo 蒸馏权重**不要**开到 20 步以上。
 
 ## 分辨率
 
@@ -116,4 +123,4 @@ turbo 蒸馏权重**不要**开到 20-50 步。
 - 质量/分数标签不是它的训练重点，堆砌无收益；`score_N` 尤其可疑。
 - 与 Anima 系人设库字段通用（`count` / `character` / `series` / `appearance` / `artist` / `tags`），
   但 MOSS 还会读 `nltags` 的叙事，别只给 tag 串。
-- 该权重已融合 NSFW LoRA（0.7），默认倾向比官方 SFT 更偏；需要保守输出时在 `appearance` / `nltags` 里明确服装、姿态与场景。
+- 该权重已融合 NSFW 向 adapter，默认倾向比官方 SFT 更偏；需要保守输出时在 `quality_meta_year_safe` 标明 `safe` 并在 `appearance` / `nltags` 里明确服装、姿态与场景。

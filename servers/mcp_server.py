@@ -169,7 +169,7 @@ REVERSE_TAG_SCHEMA = {
     "properties": {
         "image_path": {
             "type": "string",
-            "description": "必选（与 image_base64 二选一）：本机图片文件路径。",
+            "description": "必选（与 image_base64 二选一）：本地图片文件路径。",
         },
         "image_base64": {
             "type": "string",

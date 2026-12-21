@@ -70,7 +70,7 @@ def list_models() -> Dict[str, Any]:
 def _resolve_device() -> str:
     """timm 模型推理固定走 CPU。
 
-    反推是偶发调用、单张几百毫秒级，没必要占用显存；Arc 上 MOSS 这类大模型会把
+    反推是偶发调用、单张几百毫秒级，没必要占用显存；XPU 16 GB 显卡上 MOSS 这类大模型会把
     16GB 显存吃到见底，反推再抢显存容易把驱动推到 DEVICE_LOST，所以这里不碰 GPU。
     """
     return "cpu"

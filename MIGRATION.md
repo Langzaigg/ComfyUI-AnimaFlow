@@ -1,5 +1,14 @@
 # AnimaFlow 迁移指南
 
+## 2026-12-21 版本 · MOSS Anime Turbo AIO v2.0s
+
+MOSS 默认 DiT 升级为 `moss_anime_turbo_aio_v2.0s_int8_convrot_diffusion.safetensors`：二次元画风微调版，权重内已融合 Turbo 与 NSFW 向 adapter，运行时无需额外加载 LoRA。默认即 INT8 ConvRot 版（DiT 体积/显存约为 BF16 一半）；追求极限精度可换用 `moss_anime_turbo_aio_v2.0s_bf16_diffusion.safetensors`。
+
+- 默认采样器由 `res_multistep + simple` 改为 **`euler + simple`**，默认步数由 4 改为 **8**（建议范围 4-10，4 步可作快速档；CFG 1.0、空负面不变）。显式传过采样参数的请求不受影响；未显式指定的 MOSS 请求会使用新默认。若需沿用旧组合，可在底层工作流中将 `KSampler.sampler_name` 改回 `res_multistep`。
+- 模型文件从 [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) 下载（提供 INT8 ConvRot 与 BF16），放入 `models/diffusion_models/`；文本编码器与 VAE 不变。v1.3 / v1.2 文件在 HF 仓库中继续保留。
+- 跨任务前置卸载（`ANIMATOOL_UNLOAD_ON_MODEL_SWITCH`）在 INT8 默认下不再必需，保持关闭；功能保留，使用 BF16 版或显存紧张时可设 `1`。
+- 接口路径、提示词字段、参考图 `chinoll` / `vision` 模式均不变。升级后重启 ComfyUI，并用 `GET /moss/info` 确认 `diffusion_model` 为 v2.0s INT8、`sampler_name` 为 `euler`。
+
 ## 2026-12-17 版本 · MOSS 参考图默认使用 chinoll
 
 已有请求只要携带 `reference_image` 或非空的 `reference_images`，就会使用新的参考图流程。升级前请按用途选择。
@@ -27,7 +36,7 @@ MOSS 默认 DiT 升级为 `moss_anime_turbo_aio_v1.3_bf16_diffusion.safetensors`
 
 - 移除 `fuse1.0`、`anima29_rdbt`、`aura`、`aura-speed` 及其 schema、knowledge、执行器预设和专用测试；调用会返回未知 workflow。
 - `turbo_v1` / `aesthetic_v1` 分别更名为 `turbo_v1.1` / `aesthetic_v1.1`，内部预设为 `turbo1.1` / `aesthetic1.1`，与实际模型文件版本一致。旧兼容端点路径 `_v1` 保留，内部调用同样使用 1.1。
-- MOSS 默认模型升级为 MOSS Anime Turbo AIO v1.2；前置卸载改为可选功能，默认关闭，本机启动脚本显式开启。
+- MOSS 默认模型升级为 MOSS Anime Turbo AIO v1.2；前置卸载改为可选功能，默认关闭，可由启动脚本显式开启。
 
 本文档汇总历轮变更：2026-10-12 版本（fuse 1.2，见下节）、2026-09-18 版本（fuse 1.1 / Turbo LoRA 1.1 转正）、2026-08-28 版本（废弃工作流彻底移除）、2026-08-18 版本（Anima 2.9B、弃用标记与发现 API，见第 0 节）与此前一轮变更（主 API 统一化、提示词策略调整、Kira 工作流新增、项目重命名，见第 1-6 节），供从旧版 AnimaTool 迁移时参考。
 

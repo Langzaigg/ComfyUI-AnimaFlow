@@ -241,11 +241,11 @@ _V2_MODEL_PRESETS = {
 
 
 # MOSS-Image 预设：三段式加载（UNETLoader + CLIPLoader + VAELoader），无 LoRA 槽位，也不进 _V2_MODEL_PRESETS。
-# 项目默认 4 步 / CFG 1 / res_multistep + simple（官方推荐 8 步 euler + simple） / 无负面；cfg 上限 1.6 只给显式写 neg 的实验场景。
+# 项目默认 8 步 / CFG 1 / euler + simple（建议范围 4-10） / 无负面；cfg 上限 1.6 只给显式写 neg 的实验场景。
 _MOSS_PRESET = {
     "unet": MOSS_UNET_NAME, "clip": MOSS_CLIP_NAME, "clip_type": MOSS_CLIP_TYPE, "vae": MOSS_VAE_NAME,
     "steps": MOSS_STEPS, "cfg": MOSS_CFG,
-    "steps_range": (4, 12), "cfg_range": (1.0, 1.6), "cfg_neg": 1.2,
+    "steps_range": (4, 10), "cfg_range": (1.0, 1.6), "cfg_neg": 1.2,
     "sampler": MOSS_SAMPLER[0], "scheduler": MOSS_SAMPLER[1], "prefix": "MOSS_",
 }
 
@@ -980,7 +980,7 @@ class AnimaExecutor:
             seed = int.from_bytes(uuid.uuid4().bytes[:4], "big", signed=False)
         wf["19"]["inputs"]["seed"] = int(seed)
 
-        # 采样参数：项目默认 4 步 / CFG 1 / res_multistep + simple（官方推荐 8 步 euler + simple）
+        # 采样参数：项目默认 8 步 / CFG 1 / euler + simple（建议范围 4-10）
         steps = int(prompt_json.get("steps") or preset["steps"])
         lo, hi = preset["steps_range"]
         wf["19"]["inputs"]["steps"] = max(lo, min(hi, steps))
@@ -1047,7 +1047,7 @@ class AnimaExecutor:
         """
         解析参考图为 ComfyUI input 目录里的文件名。
 
-        LoadImage 只接受 input 目录内的文件（有目录穿越校验），所以本机绝对路径会先
+        LoadImage 只接受 input 目录内的文件（有目录穿越校验），所以本地绝对路径会先
         按内容哈希复制进 input 目录；远端 ComfyUI 请自行上传后直接传文件名。
         """
         value = str(name).strip()

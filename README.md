@@ -40,13 +40,13 @@ pip install -r ComfyUI-AnimaFlow/requirements.txt
 | `anima29b-turbolora1.1.safetensors` | `models/loras/` | anima29_turbo 的 Turbo LoRA v1.1（强度 0.8，免补丁重映射版，非官方衍生） |
 | `qwen_3_06b_base.safetensors` | `models/text_encoders/` | Qwen3 CLIP |
 | `qwen_image_vae.safetensors` | `models/vae/` | VAE |
-| [`moss_anime_turbo_aio_v1.3_bf16_diffusion.safetensors`](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | `models/diffusion_models/` | **MOSS Anime Turbo AIO v1.3** BF16 DiT（MossYume v02 + DMD2@1.0 + pussy@0.3 + cute-anime DoRA@0.2），当前默认 |
-| [`moss_anime_turbo_aio_v1.3_int8_convrot_diffusion.safetensors`](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | `models/diffusion_models/` | MOSS Anime Turbo AIO v1.3 的 INT8 ConvRot 低显存变体 |
+| [`moss_anime_turbo_aio_v2.0s_int8_convrot_diffusion.safetensors`](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | `models/diffusion_models/` | **MOSS Anime Turbo AIO v2.0s** INT8 ConvRot DiT（二次元画风微调，Turbo / NSFW 向 adapter 已融合），当前默认 |
+| [`moss_anime_turbo_aio_v2.0s_bf16_diffusion.safetensors`](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | `models/diffusion_models/` | MOSS Anime Turbo AIO v2.0s 的 BF16 版（追求极限精度时可选） |
 | `mossImage_sft_txt_int8.safetensors` | `models/text_encoders/` | MOSS-Image Qwen3.5-9B INT8 文本编码器（`type=moss_image`） |
 | `flux2-vae.safetensors` | `models/vae/` | MOSS-Image / FLUX.2 VAE |
 | [`moss_image_edit_lora_bf16.safetensors`](https://huggingface.co/PedroMarinhoDev/Moss-Image-Edit-ComfyUI) | `models/loras/` | MOSS 默认参考图模式 `chinoll` 使用的编辑 LoRA |
 
-模型下载：[circlestone-labs/Anima on Hugging Face](https://huggingface.co/circlestone-labs/Anima)（base 与独立 Turbo v1.2）、[Gazingstars123/Anima-2.9B](https://huggingface.co/Gazingstars123/Anima-2.9B)（2.9B）、[Turbo-ANIMA on Civitai](https://civitai.com/models/2619830/turbo-for-anima-less-steps)（Turbo LoRA 原始出处）、[SilvermoonMix Anima Evolved on Civitai](https://civitai.com/models/2639339/silvermoonmix-anima-evolved)（silvermoon / fuse 融合基底）。fuse 融合 UNET 与 Turbo LoRA 重映射版为本项目的**非官方**融合/重映射衍生（CircleStone 非商业许可）：fuse v1.3（现行）、v1.2 与 v1.0 存档发布于 [Langzaigg/anima29b-turbo-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo-unofficial)；fuse v1.1 / Turbo LoRA v1.1 存档于 [Langzaigg/anima29b-turbo1.1-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo1.1-unofficial)（已废弃）。MOSS 当前默认 **MOSS Anime Turbo AIO v1.3** 发布于 [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio)，v1.2 BF16 / INT8 也在该仓库保留；v1.1 BF16 / INT8 变体存档于 [Langzaigg/moss_anime_turbo_merged](https://huggingface.co/Langzaigg/moss_anime_turbo_merged)，旧 AIO INT8 版本存档于 [Langzaigg/moss-image-anime-turbo](https://huggingface.co/Langzaigg/moss-image-anime-turbo)。各工作流对应的具体模型文件见其 schema / knowledge 文档。
+模型下载：[circlestone-labs/Anima on Hugging Face](https://huggingface.co/circlestone-labs/Anima)（base 与独立 Turbo v1.2）、[Gazingstars123/Anima-2.9B](https://huggingface.co/Gazingstars123/Anima-2.9B)（2.9B）、[Turbo-ANIMA on Civitai](https://civitai.com/models/2619830/turbo-for-anima-less-steps)（Turbo LoRA 原始出处）、[SilvermoonMix Anima Evolved on Civitai](https://civitai.com/models/2639339/silvermoonmix-anima-evolved)（silvermoon / fuse 融合基底）。fuse 融合 UNET 与 Turbo LoRA 重映射版为本项目的**非官方**融合/重映射衍生（CircleStone 非商业许可）：fuse v1.3（现行）、v1.2 与 v1.0 存档发布于 [Langzaigg/anima29b-turbo-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo-unofficial)；fuse v1.1 / Turbo LoRA v1.1 存档于 [Langzaigg/anima29b-turbo1.1-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo1.1-unofficial)（已废弃）。MOSS 当前默认 **MOSS Anime Turbo AIO v2.0s** 发布于 [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio)，v1.3 / v1.2 BF16 与 INT8 也在该仓库保留；v1.1 BF16 / INT8 变体存档于 [Langzaigg/moss_anime_turbo_merged](https://huggingface.co/Langzaigg/moss_anime_turbo_merged)，旧 AIO INT8 版本存档于 [Langzaigg/moss-image-anime-turbo](https://huggingface.co/Langzaigg/moss-image-anime-turbo)。各工作流对应的具体模型文件见其 schema / knowledge 文档。
 
 ## 使用
 
@@ -127,11 +127,55 @@ curl -X POST "http://127.0.0.1:8188/moss/generate" \
   **Quality → Score → Meta → Year → Safe** 四段，顺序见 knowledge。
 - 框位用**画布左上角原点的像素** `[x1, y1, x2, y2]`，服务端换算成模型要求的 `abs_centralized` / `yxyx`。
 - 要渲染的字必须放在 `elements[].text`（`label: "text"`）；宽高是 16 的倍数，约 1MP 最稳。
-- 项目默认 4 步 / CFG 1 / `res_multistep` + `simple`（新版模型 19 场景实测的质量/速度折中），无负面；备选 `euler` + `simple`，官方推荐 8 步。不写 `elements` 时退化为纯文本提示词。
+- 项目默认 8 步 / CFG 1 / `euler` + `simple`（同 seed 对比中发色与服装还原更稳；4 步可作快速档，范围 4-10），无负面；备选 `res_multistep` + `simple`。不写 `elements` 时退化为纯文本提示词。
 - **参考图**使用 `reference_image` 或 `reference_images`，合计最多 4 张。默认 `reference_mode: "chinoll"` 通过 ComfyUI 原生 `TextEncodeMOSSImageEdit` 编辑首图，适合换色、添加配饰和调整背景。所需 LoRA 见上面的模型表。
   需要大幅改变姿势、视角或分镜时，可传 `reference_mode: "vision"` 使用原来的视觉参考流程。
 - 也接受官方 prompt skill 的草稿格式（`summary` + `items`），字段名会自动归一。
 - 独立 FastAPI（方式 3）与 MCP（`generate_moss_image` 工具）提供同样的能力。
+
+**MOSS v2.0s 效果与旧版对比**——以下四组均为 HF 模型卡 v1.3 发布场景（同提示词、同 seed、同尺寸）：
+左列为旧版 v1.3 发布原图（4 步 `res_multistep + simple`），右列为新版 v2.0s（4 步 `euler + simple`），CFG 均为 1.0。
+
+| Picnic（左 v1.3 / 右 v2.0s） | Rossi（左 v1.3 / 右 v2.0s） |
+|:---:|:---:|
+| ![MOSS v1.3 vs v2.0s Picnic](assets/moss_v20s_vs_v13_picnic.jpg) | ![MOSS v1.3 vs v2.0s Rossi](assets/moss_v20s_vs_v13_rossi.jpg) |
+| **Autumn** | **Archer** |
+| ![MOSS v1.3 vs v2.0s Autumn](assets/moss_v20s_vs_v13_autumn.jpg) | ![MOSS v1.3 vs v2.0s Archer](assets/moss_v20s_vs_v13_archer.jpg) |
+
+**提示词写法参考（Turbo4 实测）**——同一画面用多种写法均验证可出图，要点：
+
+- 身份前缀 `@<画师>, <作品>, <角色>` 能同时稳住画风与角色还原。
+- 互动动作写「因果 + 方位」的自然语言：谁的手、做什么、东西在哪个位置。
+- 多角色把各自外貌与动作就近写在各自分句里；需要精确摆位/接触点时走 Layout 拆框，caption 里注明归属。
+
+占位符示例（把 `<...>` 换成实际内容）：
+
+```json
+{
+  "quality_meta_year_safe": "masterpiece, best quality, year 2026, safe",
+  "count": "1girl",
+  "appearance": "<发色发型>, <瞳色>, <服装>, <饰品>",
+  "tags": "<动作>, <道具>, 构图词",
+  "environment": "<场景>, <光线>",
+  "nltags": "<英文整句：谁在哪里做什么，动作因果与方位写清>",
+  "aspect_ratio": "2:3"
+}
+```
+
+写法模板（同一画面实测均可出图，v2.0s / 约 1MP / 4 步快速档）：
+
+- tags：`<@画师>, <作品>, <角色>, 1girl, solo, <发色发型>, <瞳色>, <服装>, <饰品>, <动作>, <道具>, <场景>, <光线词>`
+- natural / en：`1girl, solo. <英文整句：外貌 + 动作因果与方位 + 光线氛围>`（en 版句首加身份前缀）
+- zh：`1girl, solo. <中文短句：外貌 + 动作 + 场景 + 光线>`
+- brief / compact：上述写法的极简短句版，适合快速草图；互动场景优先 natural / en 的因果句式
+- Layout：`summary` 写整图氛围，`items` 拆主体/肢体/道具小框并注明归属（适合双人互动与精确摆位）
+
+实测出图对比：
+
+| 单角色：六种写法 | 双人互动：自然语言 vs Layout |
+|:---:|:---:|
+| ![单角色六种写法](assets/moss_v20s_prompt_variants_single.jpg) | ![双人互动写法](assets/moss_v20s_prompt_variants_dual.jpg) |
+
 
 将 `artist.png` 放进 ComfyUI 的 `input/` 后可以直接试一次局部改色。
 
@@ -143,11 +187,12 @@ curl -X POST "http://127.0.0.1:8188/moss/generate" \
 
 ### XPU 设备守护（DEVICE_LOST 自动重启）
 
-Arc 上跑 MOSS 这种「9.7 GB 文本编码器 + 10.2 GB BF16 DiT」的模型时，16 GB 显存装不下全部权重，
+XPU 16 GB 显卡上跑 MOSS 这种「9.7 GB 文本编码器 + 约 5.1 GB INT8 ConvRot DiT」（BF16 版约 10.2 GB）的模型时，显存装不下全部权重，
 每改一次提示词都要把 TE 与 DiT 换进换出。换页瞬间若显存吃紧，Level Zero 会复位上下文并报
 `UR_RESULT_ERROR_DEVICE_LOST`——之后进程内所有 xpu 调用（连 `soft_empty_cache` 里的 `synchronize`）都失败，只能重启进程。
 
 前置卸载是可选功能，默认关闭。开启后，插件会在每次 MOSS 生成及 **MOSS ↔ Anima 跨模型族切换**时，在主任务前插入独立的卸载节点；节点按队列顺序执行，卸载模型并释放显存，不会因队列非空拒绝提交。Anima 同族连续生成保留缓存。
+v2.0s 默认 INT8 DiT 后显存余量充足，通常无需开启；仅在使用 BF16 版或显存极小的机器上建议设 `1`。
 切换状态存于 `outputs/.last_model_family`，ComfyUI 内置 API、FastAPI 与 MCP 共用。
 
 插件内置 `device_guard.py`：后台每 20s `torch.xpu.synchronize()` 探活，**连续两次失败**才判定丢失（避免驱动抖动误杀），
@@ -155,7 +200,7 @@ Arc 上跑 MOSS 这种「9.7 GB 文本编码器 + 10.2 GB BF16 DiT」的模型�
 
 | 环境变量 | 默认 | 说明 |
 |---|---|---|
-| `ANIMATOOL_UNLOAD_ON_MODEL_SWITCH` | `0` | 设为 `1` 开启 MOSS 每次生成及跨模型族切换时的前置卸载；本机启动脚本已开启 |
+| `ANIMATOOL_UNLOAD_ON_MODEL_SWITCH` | `0` | 设为 `1` 开启 MOSS 每次生成及跨模型族切换时的前置卸载；v2.0s INT8 默认后通常无需开启，用 BF16 或显存紧张时可设 `1` |
 | `ANIMATOOL_DEVICE_GUARD` | `1` | 关闭守护填 `0` |
 | `ANIMATOOL_DEVICE_GUARD_INTERVAL` | `20` | 探活间隔（秒） |
 | `ANIMATOOL_DEVICE_GUARD_GRACE` | `60` | 启动后多久开始探活 |
@@ -208,7 +253,7 @@ python -m servers.cli --help
 
 ### 图像反推（`/anima/reverse_tag`）
 
-把参考图反推为 Danbooru 标签，并直接映射成 Anima 生成字段（`quality_meta_year_safe` / `count` / `character` / `series` / `tags`），可作为生成参数的底稿。推理在插件进程内本地执行（torch + timm），**不经过 ComfyUI 后端队列**；推理固定使用 CPU（约 3.5s/张），不占用显存——Arc 上 MOSS 这类大模型会把 16GB 显存吃到见底，反推再抢显存容易把驱动推到 DEVICE_LOST。
+把参考图反推为 Danbooru 标签，并直接映射成 Anima 生成字段（`quality_meta_year_safe` / `count` / `character` / `series` / `tags`），可作为生成参数的底稿。推理在插件进程内本地执行（torch + timm），**不经过 ComfyUI 后端队列**；推理固定使用 CPU（约 3.5s/张），不占用显存——XPU 16 GB 显卡上 MOSS 这类大模型会把显存吃到见底，反推再抢显存容易把驱动推到 DEVICE_LOST。
 
 **部署**（首次使用需下载模型，约 1.3GB）：
 
@@ -283,6 +328,8 @@ MCP 客户端直接让 AI 调用 `reverse_tag_image` 工具（`image_path` / `im
 - `anima29`：细节刻画与复杂构图突出；代价是 30 步起步、BF16 显存约 16GB。适合最终成稿。
 - `anima29_turbo`：8 步出图，速度最快档。负面首选**正向写法**规避；管不住的元素写 `neg`（默认以 cfg 1.2 生效），不写 neg 时默认 cfg 1.0。适合快速迭代、聊天实时出图。
 - `fuse`：Silvermoon29 Turbo 与 turbo 1.2b 按 0.2/0.8 融合共享块，再融合 NextGen 2.9bV1 LoRA@0.6；10 步 Euler a + normal，cfg 固定 1、无负面，提示词走 turbo 体系（质量词有效）。现行 v1.3 经 Turbo 比例与 NextGen 0.3/0.5/0.6 同 seed 横评选定。
+
+**MOSS v2.0s（独立 `/moss` 接口）**——二次元画风微调，4 步 `euler + simple` 极速出图（约 15–55s/张），支持原生 Layout 框位控制与画面内文字渲染，适合 Galgame 立绘、漫画分格和聊天实时配图；画质上限与复杂构图仍推荐 `anima29` 系列。
 
 fuse 早期 v1.1 示例（仅作提示词与构图参考；现行 v1.3 配方见上）：
 

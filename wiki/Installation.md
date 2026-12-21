@@ -53,7 +53,8 @@ pip install -r ComfyUI-AnimaFlow/requirements.txt
 
 | 文件 | ComfyUI 目录 | 用途 |
 |---|---|---|
-| [`moss_anime_turbo_aio_v1.3_bf16_diffusion.safetensors`](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | `models/diffusion_models/` | 默认扩散模型 |
+| [`moss_anime_turbo_aio_v2.0s_int8_convrot_diffusion.safetensors`](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | `models/diffusion_models/` | 默认扩散模型（v2.0s，INT8 ConvRot） |
+| [`moss_anime_turbo_aio_v2.0s_bf16_diffusion.safetensors`](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | `models/diffusion_models/` | v2.0s BF16 版（追求极限精度时可选） |
 | `mossImage_sft_txt_int8.safetensors` | `models/text_encoders/` | Qwen3.5-9B INT8 文本编码器 |
 | `flux2-vae.safetensors` | `models/vae/` | FLUX.2 VAE |
 | [`moss_image_edit_lora_bf16.safetensors`](https://huggingface.co/PedroMarinhoDev/Moss-Image-Edit-ComfyUI) | `models/loras/` | 默认参考图模式 `chinoll` |
