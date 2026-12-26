@@ -85,12 +85,10 @@ ANIMA29_CFG = 4.0
 ANIMA29_TURBO_LORA_NAME = "anima29b-turbolora1.1.safetensors"
 ANIMA29_TURBO_STEPS = 8
 
-# Fuse v1.3：Silvermoon29 Turbo × anima-turbo-v1.2b，共享块 Turbo 权重 0.8，
-# 保留 Silvermoon 的 12 个扩展块，再融合 NextGen 2.9bV1 LoRA@0.6，推理无需 LoRA。
-# 见 examples/merge_sm29t_fuse_turbo12.py 与 examples/fuse_turbo12_comparison_test.py：
-# v1.2/v1.2b × 0.3/0.7/0.8/1.0 八变体、8 场景同 seed 横评后选定 v1.2b@0.8。
-# 采样沿用 silvermoon turbo 官方参数（Euler a + normal，CFG 固定 1，10 步，无负面）。
-FUSE_UNET_NAME = "anima29b-sm29t-fuse1.3.safetensors"
+# Fuse v1.4：Silvermoon29B Turbo V2.3 系全量 turbo 微调融合版本（含 12 个 Silvermoon 扩展块层迁移与
+# NextGen 2.9bV1 LoRA@0.3 融合），单文件 BF16 UNET 推理无需运行时 LoRA。
+# 采样沿用 turbo 工作流参数（Euler a + normal，CFG 固定 1，10 步，无负面）。
+FUSE_UNET_NAME = "anima29b-sm29t-fuse1.4.safetensors"
 FUSE_SAMPLER = ("euler_ancestral", "normal")
 FUSE_STEPS = 10
 
@@ -103,13 +101,13 @@ CYBERREAL_STEPS = 10
 CYBERREAL_CFG = 1.0
 
 # MOSS-Image：拆成三段加载（UNETLoader + CLIPLoader + VAELoader），改权重只需换 diffusion 文件。
-# MOSS Anime Turbo AIO v2.0s：二次元画风微调版 MOSS-Image DiT，
-# Turbo 与 NSFW 向 adapter 已融合进权重，无需运行时 LoRA。
-# 默认使用 INT8 ConvRot 版（DiT 体积/显存约为 BF16 一半）；追求极限精度可换 BF16 同名文件。
+# MOSS Anime Turbo AIO v2.0m：厚涂（painterly）风格微调版 MOSS-Image DiT（v2.0s 为平涂 cel-shading 微调），
+# 全量基于 turbo 微调，无需运行时 LoRA。
+# 默认使用 INT8 ConvRot 版（DiT 体积/显存约为 BF16 一半）；追求极限精度可换同名 BF16 文件。
 # TE = Qwen3.5-9B int8 ConvRot（type=moss_image）；VAE = FLUX.2 VAE。
 # 独立接口 /moss/*，不进 Anima 工作流注册表：提示词是 Layout JSON，不是 tag 系写法。
-# 建议 8 步（范围 4-10）、euler + simple、CFG 1、无负面；4 步为快速档。
-MOSS_UNET_NAME = "moss_anime_turbo_aio_v2.0s_int8_convrot_diffusion.safetensors"
+# 沿用 turbo 工作流默认：8 步（范围 4-10）、euler + simple、CFG 1、无负面；4 步为快速档。
+MOSS_UNET_NAME = "moss_anime_turbo_aio_v2.0m_int8_convrot_diffusion.safetensors"
 MOSS_CLIP_NAME = "mossImage_sft_txt_int8.safetensors"
 MOSS_CLIP_TYPE = "moss_image"
 MOSS_VAE_NAME = "flux2-vae.safetensors"
@@ -203,7 +201,7 @@ class AnimaToolConfig:
         )
     )
     # 可选：MOSS 每次生成、Anima 跨模型族切换时，在主任务前插入独立卸载节点。
-    # 默认关闭。v2.0s 默认 INT8 DiT 后显存余量充足，通常不再需要；仅 BF16 版或
+    # 默认关闭。默认 INT8 DiT 后显存余量充足，通常不再需要；仅 BF16 版或
     # 极小显存场景通过 ANIMATOOL_UNLOAD_ON_MODEL_SWITCH=1 手动开启。
     unload_on_model_switch: bool = field(
         default_factory=lambda: _get_env_bool("ANIMATOOL_UNLOAD_ON_MODEL_SWITCH", False)

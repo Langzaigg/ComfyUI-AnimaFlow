@@ -1,5 +1,18 @@
 # AnimaFlow 迁移指南
 
+## 2026-12-27 版本 · Fuse v1.4 与 MOSS v2.0m
+
+`fuse` 与 MOSS 默认模型文件升级，采样工作流、接口路径、提示词字段与参考图模式均不变，只需替换模型文件：
+
+| 项 | 旧默认 | 新默认 |
+|---|---|---|
+| `fuse` UNET | `anima29b-sm29t-fuse1.3.safetensors` | `anima29b-sm29t-fuse1.4.safetensors`（Silvermoon29B Turbo V2.3 系全量 turbo 微调基底 + NextGen 2.9bV1 LoRA@0.3，BF16 单文件） |
+| MOSS DiT | `moss_anime_turbo_aio_v2.0s_int8_convrot_diffusion.safetensors`（平涂） | `moss_anime_turbo_aio_v2.0m_int8_convrot_diffusion.safetensors`（厚涂 painterly 微调；BF16 版 `moss_anime_turbo_aio_v2.0m_bf16_diffusion.safetensors` 可选） |
+
+- 下载位置不变：fuse v1.4 在 [Langzaigg/anima29b-turbo-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo-unofficial)，MOSS v2.0m 在 [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio)，放入 `models/diffusion_models/`。旧版 fuse v1.3 与 MOSS v2.0s（平涂画风）文件继续在各自 HF 仓库保留；偏好平涂画风可在底层工作流把 `unet_name` 指回 v2.0s 文件。
+- 采样参数完全沿用各自 turbo 工作流：`fuse` 为 10 步、CFG 1.0、`euler_ancestral + normal`、空负面；MOSS 为 8 步（范围 4-10）、CFG 1.0、`euler + simple`、空负面、`shift 5.0`。
+- 升级后重启 ComfyUI，用 `GET /moss/info` 确认 `model.diffusion_model` 为 v2.0m INT8 文件、`sampling.sampler_name` 为 `euler`。
+
 ## 2026-12-21 版本 · MOSS Anime Turbo AIO v2.0s
 
 MOSS 默认 DiT 升级为 `moss_anime_turbo_aio_v2.0s_int8_convrot_diffusion.safetensors`：二次元画风微调版，权重内已融合 Turbo 与 NSFW 向 adapter，运行时无需额外加载 LoRA。默认即 INT8 ConvRot 版（DiT 体积/显存约为 BF16 一半）；追求极限精度可换用 `moss_anime_turbo_aio_v2.0s_bf16_diffusion.safetensors`。

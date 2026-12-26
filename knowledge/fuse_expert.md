@@ -1,7 +1,7 @@
-# Fuse（Silvermoon29 Turbo × Anima Turbo 1.2b 融合模型）提示词规范
+# Fuse（Silvermoon29 Turbo 系融合微调模型）提示词规范
 
-Fuse v1.3（`anima29b-sm29t-fuse1.3`）：silvermoonmixAnima_v2329BTurbo × anima-turbo-v1.2b 按 0.2/0.8 加权融合共享块，保留 Silvermoon 的 12 个扩展块，再融合 NextGen 2.9bV1 LoRA@0.6（非官方衍生）。该版本经 Turbo 比例与 NextGen 0.3/0.5/0.6 同 seed 横评选定。
-原始出处：SilvermoonMix Anima Evolved <https://civitai.com/models/2639339/silvermoonmix-anima-evolved>；Anima Turbo v1.2b <https://huggingface.co/circlestone-labs/Anima>。
+Fuse v1.4（`anima29b-sm29t-fuse1.4`）：基于 Silvermoon29B Turbo V2.3 系全量 turbo 微调基底（含 12 个 Silvermoon 扩展块的层迁移适配），再融合 NextGen 2.9bV1 LoRA@0.3（非官方衍生）。单文件 BF16 UNET，推理无需运行时 LoRA。
+原始出处：SilvermoonMix Anima Evolved <https://civitai.com/models/2639339/silvermoonmix-anima-evolved>；Anima 2.9B <https://huggingface.co/Gazingstars123/Anima-2.9B>；Anima <https://huggingface.co/circlestone-labs/Anima>。
 turbo 提示词体系：质量词有效，字段写法与 turbo_v1.2 一致；采样为 Euler a + normal 8-12 步（默认 10），cfg 固定 1.0。
 
 ## 字段规则

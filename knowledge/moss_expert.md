@@ -1,8 +1,8 @@
-# MOSS Anime Turbo AIO v2.0s 提示词规范
+# MOSS Anime Turbo AIO v2.0m 提示词规范
 
 OpenMOSS 的 5B 单流 DiT（FLUX.2 latent 空间 + Qwen3.5-9B 文本编码器 + FLUX.2 VAE）。
-本项目默认使用 `moss_anime_turbo_aio_v2.0s_int8_convrot_diffusion.safetensors`（INT8 ConvRot；追求极限精度可换同名 BF16 版）：
-二次元画风微调 DiT，权重内已融合 Turbo 与 NSFW 向 adapter，
+本项目默认使用 `moss_anime_turbo_aio_v2.0m_int8_convrot_diffusion.safetensors`（INT8 ConvRot；追求极限精度可换同名 BF16 版）：
+厚涂（painterly）风格微调 DiT（平涂 cel-shading 微调对应 v2.0s，仍在 HF 仓库保留可选），全量基于 turbo 微调，权重内已含 Turbo 与 NSFW 向微调组件，
 配 Qwen3.5 INT8 TE 与 FLUX.2 VAE。这里的 AIO 指整套生成配方；本文件是 DiT 分量，TE 与 VAE 分开加载。
 两个卖点是**原生 Layout 框位控制**与**画面内字面文字渲染**。
 
