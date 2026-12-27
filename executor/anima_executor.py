@@ -892,7 +892,9 @@ class AnimaExecutor:
         wf = deepcopy(self._workflow_template_moss)
 
         # 三段式加载：扩散权重 / 文本编码器 / VAE 各自可单独指定（改权重只需换 unet_name）
-        wf["1"]["inputs"]["unet_name"] = str(prompt_json.get("unet_name") or preset["unet"])
+        wf["1"]["inputs"]["unet_name"] = str(
+            prompt_json.get("unet_name") or self.config.resolve_moss_unet(prompt_json.get("moss_variant"))
+        )
         wf["2"]["inputs"]["clip_name"] = str(prompt_json.get("clip_name") or preset["clip"])
         clip_type = str(prompt_json.get("clip_type") or preset["clip_type"])
         wf["2"]["inputs"]["type"] = clip_type

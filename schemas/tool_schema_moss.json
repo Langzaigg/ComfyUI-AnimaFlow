@@ -4,6 +4,12 @@
   "parameters": {
     "type": "object",
     "properties": {
+      "moss_variant": {
+        "type": "string",
+        "enum": ["2.1", "2.1m", "2.1s"],
+        "description": "MOSS v2.1 画风变体选择（配置项）：2.1 通用/中性画风（默认）、2.1m 厚涂风格预训练、2.1s 平涂风格预训练。全局默认也可由配置项 AnimaToolConfig.moss_variant 或环境变量 ANIMATOOL_MOSS_VARIANT 设置；若显式传 unet_name 则以 unet_name 为准。",
+        "default": "2.1"
+      },
       "quality_meta_year_safe": {
         "type": "string",
         "description": "元标签：按 Quality → Score → Meta → Year → 安全等级 的顺序写在一个字段里，如 'masterpiece, best quality, score_8, highres, year 2026, safe'。质量词点到为止，别堆一长串；安全等级必须明确（safe/sensitive/nsfw/explicit）。MOSS 没有明确的 score 训练体系，score_N 可留空。",

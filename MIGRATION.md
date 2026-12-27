@@ -1,5 +1,13 @@
 # AnimaFlow 迁移指南
 
+## 2026-12-27 版本 · MOSS v2.1 三画风系列
+
+MOSS 默认 DiT 升级为 **v2.1 通用（中性）画风** `moss_anime_turbo_aio_v2.1_int8_convrot_diffusion.safetensors`，并新增可配置的画风变体 **2.1m（厚涂风格预训练）** 与 **2.1s（平涂风格预训练）**。三者采样工作流完全一致（8 步 `euler + simple`、CFG 1.0、空负面、shift 5），接口路径与提示词字段不变，**Turbo 与模型 LoRA 已合并进权重，不要重复加载 Turbo LoRA**。
+
+- **变体选择配置项**：默认 `moss_variant = "2.1"`（通用）；想换厚涂或平涂时，用全局配置 `AnimaToolConfig(moss_variant="2.1m")` / 环境变量 `ANIMATOOL_MOSS_VARIANT=2.1m`（或 `2.1s`），或在单次 `/moss/generate` 请求 JSON 里传 `"moss_variant": "2.1m"` / `"2.1s"`。显式传 `unet_name` 时优先于 `moss_variant`（也可用它直接指定 BF16 文件）。
+- **模型文件**：三个变体均有 INT8 ConvRot（默认）与 BF16 版本，全部发布在 [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio)。放入 `models/diffusion_models/` 即可，文件名见 [安装文档](wiki/Installation.md)。仓库内旧版 `v2.0s` / `v2.0m` 等历史权重在 HF 仓库保留，本机不再默认使用。
+- **升级检查**：重启 ComfyUI 后用 `GET /moss/info` 确认 `model.diffusion_model` 为预期的 v2.1 文件、`model.moss_variant` 为当前配置变体、`sampling` 仍为 `euler/simple` 8 步。
+
 ## 2026-12-27 版本 · Fuse v1.5 与 MOSS v2.0m
 
 `fuse` 与 MOSS 默认模型文件升级，采样工作流、接口路径、提示词字段与参考图模式均不变，只需替换模型文件：

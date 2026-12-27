@@ -29,7 +29,7 @@ from pydantic import BaseModel, Field
 
 from executor import AnimaExecutor, AnimaToolConfig
 from device_guard import get_guard
-from executor.config import MOSS_UNET_NAME, MOSS_CLIP_NAME, MOSS_CLIP_TYPE, MOSS_VAE_NAME, MOSS_CFG, MOSS_SAMPLER, MOSS_STEPS, MOSS_REFERENCE_INFO
+from executor.config import MOSS_CLIP_NAME, MOSS_CLIP_TYPE, MOSS_VAE_NAME, MOSS_CFG, MOSS_SAMPLER, MOSS_STEPS, MOSS_REFERENCE_INFO, MOSS_VARIANT_UNET_NAMES, resolve_default_moss_unet_name, resolve_default_moss_variant
 from tagger.service import TaggerError, decode_image, list_models as list_tagger_models, tag_image
 
 # MOSS-Image 独立接口的 schema / knowledge 文件名（与 ComfyUI 路由 __init__.py 保持一致）
@@ -237,7 +237,9 @@ def create_app() -> FastAPI:
             "workflow": "moss",
             "description": "MOSS-Image 图像生成（Layout JSON 提示词 + 中英文字面文字渲染，原生分格控制）",
             "model": {
-                "diffusion_model": MOSS_UNET_NAME,
+                "diffusion_model": resolve_default_moss_unet_name(),
+                "moss_variant": resolve_default_moss_variant(),
+                "moss_variant_options": list(MOSS_VARIANT_UNET_NAMES),
                 "text_encoder": MOSS_CLIP_NAME,
                 "text_encoder_type": MOSS_CLIP_TYPE,
                 "vae": MOSS_VAE_NAME,

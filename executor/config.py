@@ -101,13 +101,38 @@ CYBERREAL_STEPS = 10
 CYBERREAL_CFG = 1.0
 
 # MOSS-Image：拆成三段加载（UNETLoader + CLIPLoader + VAELoader），改权重只需换 diffusion 文件。
-# MOSS Anime Turbo AIO v2.0m：厚涂（painterly）风格微调版 MOSS-Image DiT（v2.0s 为平涂 cel-shading 微调），
-# 全量基于 turbo 微调，无需运行时 LoRA。
-# 默认使用 INT8 ConvRot 版（DiT 体积/显存约为 BF16 一半）；追求极限精度可换同名 BF16 文件。
+# MOSS Anime Turbo AIO v2.1 系列：全量基于 turbo 微调/预训练，无需运行时 LoRA。
+# 2.1 = 通用（中性）画风（默认），2.1m = 厚涂风格预训练，2.1s = 平涂风格预训练。
+# 默认使用各变体的 INT8 ConvRot 版（DiT 体积/显存约为 BF16 一半）；追求极限精度可用 unet_name 换同名 BF16 文件。
 # TE = Qwen3.5-9B int8 ConvRot（type=moss_image）；VAE = FLUX.2 VAE。
 # 独立接口 /moss/*，不进 Anima 工作流注册表：提示词是 Layout JSON，不是 tag 系写法。
 # 沿用 turbo 工作流默认：8 步（范围 4-10）、euler + simple、CFG 1、无负面；4 步为快速档。
-MOSS_UNET_NAME = "moss_anime_turbo_aio_v2.0m_int8_convrot_diffusion.safetensors"
+MOSS_VARIANT_UNET_NAMES = {
+    "2.1": "moss_anime_turbo_aio_v2.1_int8_convrot_diffusion.safetensors",
+    "2.1m": "moss_anime_turbo_aio_v2.1m_int8_convrot_diffusion.safetensors",
+    "2.1s": "moss_anime_turbo_aio_v2.1s_int8_convrot_diffusion.safetensors",
+}
+
+
+def normalize_moss_variant(variant: Optional[str]) -> str:
+    s = str(variant or "2.1").strip().lower()
+    if s.startswith("v"):
+        s = s[1:]
+    return s if s in MOSS_VARIANT_UNET_NAMES else "2.1"
+
+
+def resolve_default_moss_variant() -> str:
+    return normalize_moss_variant(os.environ.get("ANIMATOOL_MOSS_VARIANT", "2.1"))
+
+
+def resolve_default_moss_unet_name() -> str:
+    explicit = os.environ.get("ANIMATOOL_MOSS_UNET_NAME", "").strip()
+    if explicit:
+        return explicit
+    return MOSS_VARIANT_UNET_NAMES[resolve_default_moss_variant()]
+
+
+MOSS_UNET_NAME = MOSS_VARIANT_UNET_NAMES["2.1"]
 MOSS_CLIP_NAME = "mossImage_sft_txt_int8.safetensors"
 MOSS_CLIP_TYPE = "moss_image"
 MOSS_VAE_NAME = "flux2-vae.safetensors"
@@ -139,6 +164,8 @@ class AnimaToolConfig:
     - ANIMATOOL_POLL_INTERVAL: 轮询间隔（秒，默认 1）
     - ANIMATOOL_TARGET_MP: 目标像素数（MP，默认 1.0）
     - ANIMATOOL_ROUND_TO: 分辨率对齐倍数（默认 16）
+    - ANIMATOOL_MOSS_VARIANT: MOSS 画风变体 2.1（通用默认）/ 2.1m（厚涂）/ 2.1s（平涂）
+    - ANIMATOOL_MOSS_UNET_NAME: 直接指定 MOSS DiT 文件名（优先级高于 ANIMATOOL_MOSS_VARIANT）
 
     示例：
         # Windows PowerShell
@@ -206,6 +233,14 @@ class AnimaToolConfig:
     unload_on_model_switch: bool = field(
         default_factory=lambda: _get_env_bool("ANIMATOOL_UNLOAD_ON_MODEL_SWITCH", False)
     )
+    # MOSS 画风变体：2.1（通用/中性，默认）、2.1m（厚涂）、2.1s（平涂）；环境变量 ANIMATOOL_MOSS_VARIANT 可覆盖。
+    moss_variant: str = field(
+        default_factory=lambda: os.environ.get("ANIMATOOL_MOSS_VARIANT", "2.1")
+    )
+    # 可选：直接指定 MOSS DiT 文件名（如换用同名 BF16 文件），优先级高于 moss_variant 映射。
+    moss_unet_name: str = field(
+        default_factory=lambda: os.environ.get("ANIMATOOL_MOSS_UNET_NAME", "")
+    )
 
     # 分辨率生成：当只给 aspect_ratio 时，按目标像素数估算宽高
     target_megapixels: float = field(
@@ -246,6 +281,13 @@ class AnimaToolConfig:
     check_models: bool = field(
         default_factory=lambda: _get_env_bool("ANIMATOOL_CHECK_MODELS", True)
     )
+
+    def resolve_moss_unet(self, moss_variant: Optional[str] = None) -> str:
+        if moss_variant:
+            return MOSS_VARIANT_UNET_NAMES[normalize_moss_variant(moss_variant)]
+        if self.moss_unet_name:
+            return self.moss_unet_name
+        return MOSS_VARIANT_UNET_NAMES[normalize_moss_variant(self.moss_variant)]
 
     def get_model_paths(self) -> dict:
         """

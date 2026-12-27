@@ -53,13 +53,20 @@ pip install -r ComfyUI-AnimaFlow/requirements.txt
 
 | 文件 | ComfyUI 目录 | 用途 |
 |---|---|---|
-| [`moss_anime_turbo_aio_v2.0m_int8_convrot_diffusion.safetensors`](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | `models/diffusion_models/` | 默认扩散模型（v2.0m 厚涂风格，INT8 ConvRot） |
-| [`moss_anime_turbo_aio_v2.0m_bf16_diffusion.safetensors`](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | `models/diffusion_models/` | v2.0m BF16 版（追求极限精度时可选） |
+| [`moss_anime_turbo_aio_v2.1_int8_convrot_diffusion.safetensors`](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | `models/diffusion_models/` | 默认扩散模型（v2.1 通用/中性画风，INT8 ConvRot） |
+| `moss_anime_turbo_aio_v2.1_bf16_diffusion.safetensors` | `models/diffusion_models/` | v2.1 通用画风 BF16 版（追求极限精度时可选） |
+| `moss_anime_turbo_aio_v2.1m_int8_convrot_diffusion.safetensors` | `models/diffusion_models/` | v2.1m 厚涂风格预训练 DiT（INT8 ConvRot，`moss_variant="2.1m"` 时选用） |
+| `moss_anime_turbo_aio_v2.1m_bf16_diffusion.safetensors` | `models/diffusion_models/` | v2.1m 厚涂 BF16 版（可选） |
+| `moss_anime_turbo_aio_v2.1s_int8_convrot_diffusion.safetensors` | `models/diffusion_models/` | v2.1s 平涂风格预训练 DiT（INT8 ConvRot，`moss_variant="2.1s"` 时选用） |
+| `moss_anime_turbo_aio_v2.1s_bf16_diffusion.safetensors` | `models/diffusion_models/` | v2.1s 平涂 BF16 版（可选） |
 | `mossImage_sft_txt_int8.safetensors` | `models/text_encoders/` | Qwen3.5-9B INT8 文本编码器 |
 | `flux2-vae.safetensors` | `models/vae/` | FLUX.2 VAE |
 | [`moss_image_edit_lora_bf16.safetensors`](https://huggingface.co/PedroMarinhoDev/Moss-Image-Edit-ComfyUI) | `models/loras/` | 默认参考图模式 `chinoll` |
 
-v2.0m 为厚涂（painterly）风格微调；偏好平涂（cel-shading）画风可继续使用同仓库的 `moss_anime_turbo_aio_v2.0s_*` 文件并在底层工作流改 `unet_name`，采样工作流相同。
+v2.1 系列三个变体：不带后缀的 **2.1** 为通用（中性）画风（插件默认）；**2.1m** 为厚涂风格预训练，**2.1s** 为平涂风格预训练。三者采样工作流相同（默认 8 步 `euler + simple`、CFG 1.0、空负面）。
+
+- **全局配置项**：`AnimaToolConfig(moss_variant="2.1m")` 或环境变量 `ANIMATOOL_MOSS_VARIANT=2.1m`（可选 `2.1` / `2.1m` / `2.1s`，接受带 `v` 前缀写法），也可设 `ANIMATOOL_MOSS_UNET_NAME` 直接指定文件名（如换 BF16 版）。重启后 `GET /moss/info` 的 `model.diffusion_model` 与 `model.moss_variant` 会显示当前生效配置。
+- **单次请求指定**：在 `/moss/generate` 或 MCP 请求里传 `"moss_variant": "2.1m"`（或 `"2.1s"`）即可单次切换画风变体；若显式传 `unet_name` 则以 `unet_name` 优先。
 
 默认参考图流程使用 ComfyUI 自带的 `TextEncodeMOSSImageEdit` 和 `LoraLoaderModelOnly`。在 ComfyUI 0.49.2 上已验证。重启后访问 `/moss/info` 检查权重名及采样默认值。只做文生图、VAE 底图重绘或 `vision` 语义参考时可以省略编辑 LoRA。
 

@@ -5,7 +5,7 @@ ComfyUI 的 Anima / MOSS-Image 画图插件：内置 HTTP API 与 MCP 工具，�
 ## 功能
 
 - **多工作流文生图**：`anima29`（质量档）/ `anima29_turbo`（8 步快速档）/ `fuse`（Fuse v1.5 融合微调模型，10 步快速档）/ `turbo_v1.2`，提示词为 tag + 自然语言混合写法。
-- **MOSS-Image v2.0m（独立 `/moss/*` 接口）**：厚涂（painterly）风格微调（全量按 turbo 微调；平涂画风 v2.0s 在 HF 仓库保留可选），默认 INT8 ConvRot、**8 步（范围 4-10）`euler + simple`、CFG 1.0**，4 步可作快速档。支持原生 Layout 框位控制、画面内文字渲染、参考图编辑（`chinoll` 局部改图 / `vision` 语义参考）与 VAE 底图重绘。
+- **MOSS-Image v2.1 系列（独立 `/moss/*` 接口）**：全量基于 turbo 预训练/微调，**默认 `2.1` 为通用（中性）画风**，配置项 `moss_variant` 可选 **`2.1m`（厚涂风格预训练）** 或 **`2.1s`（平涂风格预训练）**。默认 INT8 ConvRot、**8 步（范围 4-10）`euler + simple`、CFG 1.0**，4 步可作快速档。支持原生 Layout 框位控制、画面内文字渲染、参考图编辑（`chinoll` 局部改图 / `vision` 语义参考）与 VAE 底图重绘。
 - **人设库** `/anima/characters`：角色/群友外观统一维护，画图时自动读取。
 - **标签反推** `/anima/reverse_tag`：WD EVA02 tagger 反推 Danbooru 标签并直接映射成生成字段（CPU 推理，不占显存）。
 - **三端等价调用**：ComfyUI 内置 HTTP、独立 FastAPI、MCP Server。
@@ -14,9 +14,12 @@ ComfyUI 的 Anima / MOSS-Image 画图插件：内置 HTTP API 与 MCP 工具，�
 
 | 文件 | 放入目录 | 出处 | 用途 |
 |------|------|------|------|
-| [`moss_anime_turbo_aio_v2.0m_int8_convrot_diffusion.safetensors`](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | `models/diffusion_models/` | [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | MOSS v2.0m 厚涂默认 DiT |
-| [`moss_anime_turbo_aio_v2.0m_bf16_diffusion.safetensors`](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | `models/diffusion_models/` | 同上 | MOSS v2.0m BF16 版（追求极限精度时可选） |
-| `moss_anime_turbo_aio_v2.0s_int8_convrot_diffusion.safetensors` | `models/diffusion_models/` | [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | MOSS v2.0s 平涂可选 DiT（非默认，可在底层工作流指定 `unet_name`） |
+| [`moss_anime_turbo_aio_v2.1_int8_convrot_diffusion.safetensors`](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | `models/diffusion_models/` | [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | MOSS v2.1 通用画风默认 DiT（INT8 ConvRot） |
+| `moss_anime_turbo_aio_v2.1m_int8_convrot_diffusion.safetensors` | `models/diffusion_models/` | [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | MOSS v2.1m 厚涂可选 DiT（`moss_variant="2.1m"`） |
+| `moss_anime_turbo_aio_v2.1s_int8_convrot_diffusion.safetensors` | `models/diffusion_models/` | [Langzaigg/moss_anime_turbo_aio](https://huggingface.co/Langzaigg/moss_anime_turbo_aio) | MOSS v2.1s 平涂可选 DiT（`moss_variant="2.1s"`） |
+| `moss_anime_turbo_aio_v2.1_bf16_diffusion.safetensors` | `models/diffusion_models/` | 同上 | MOSS v2.1 通用 BF16 版（可选） |
+| `moss_anime_turbo_aio_v2.1m_bf16_diffusion.safetensors` | `models/diffusion_models/` | 同上 | MOSS v2.1m 厚涂 BF16 版（可选） |
+| `moss_anime_turbo_aio_v2.1s_bf16_diffusion.safetensors` | `models/diffusion_models/` | 同上 | MOSS v2.1s 平涂 BF16 版（可选） |
 | `mossImage_sft_txt_int8.safetensors` | `models/text_encoders/` | [OpenMOSS-Team/MOSS-Image-SFT](https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT) | MOSS Qwen3.5-9B INT8 文本编码器（`type=moss_image`） |
 | `flux2-vae.safetensors` | `models/vae/` | FLUX.2 VAE | MOSS VAE |
 | [`moss_image_edit_lora_bf16.safetensors`](https://huggingface.co/PedroMarinhoDev/Moss-Image-Edit-ComfyUI) | `models/loras/` | [PedroMarinhoDev/Moss-Image-Edit-ComfyUI](https://huggingface.co/PedroMarinhoDev/Moss-Image-Edit-ComfyUI) | MOSS 参考图编辑（`chinoll`） |
@@ -37,7 +40,7 @@ git clone https://github.com/Langzaigg/ComfyUI-AnimaFlow.git
 重启后验证：
 
 ```bash
-curl http://127.0.0.1:8188/moss/info        # 应显示 v2.0m INT8 + euler/simple + 8 步
+curl http://127.0.0.1:8188/moss/info        # 默认应显示 v2.1 INT8 + euler/simple + 8 步（设 ANIMATOOL_MOSS_VARIANT 后对应 2.1m / 2.1s）
 curl "http://127.0.0.1:8188/anima/health"
 ```
 
@@ -67,15 +70,21 @@ Fuse v1.5 示例图（turbo 默认工作流：10 步、CFG 1.0、Euler a / norma
 |:---:|:---:|
 | ![Fuse v1.5 Autumn](assets/fuse_v15_autumn.jpg) | ![Fuse v1.5 Wolf Archer](assets/fuse_v15_archer.jpg) |
 
-MOSS v2.0m（厚涂）与 v2.0s（平涂）同提示词、同 seed、同尺寸对比（左 v2.0s 平涂，右 v2.0m 厚涂；turbo 默认 8 步 `euler + simple`，CFG 1.0，空负面）：
+MOSS v2.1 三模型同提示词、同 seed、同尺寸出图对比（**左：v2.1 通用画风，中：v2.1m 厚涂，右：v2.1s 平涂**；均为 BF16、turbo 默认 8 步 `euler + simple`、CFG 1.0、空负面）：
 
-| Picnic | Rossi |
+| Picnic（左 2.1 / 中 2.1m / 右 2.1s） | Rossi（左 2.1 / 中 2.1m / 右 2.1s） |
 |:---:|:---:|
-| ![MOSS v2.0s vs v2.0m Picnic](assets/moss_v20m_vs_v20s_picnic.jpg) | ![MOSS v2.0s vs v2.0m Rossi](assets/moss_v20m_vs_v20s_rossi.jpg) |
+| ![MOSS v2.1 variants Picnic](assets/moss_v21_compare_picnic.jpg) | ![MOSS v2.1 variants Rossi](assets/moss_v21_compare_rossi.jpg) |
 
-| Autumn | Archer |
+| Autumn（左 2.1 / 中 2.1m / 右 2.1s） | Archer（左 2.1 / 中 2.1m / 右 2.1s） |
 |:---:|:---:|
-| ![MOSS v2.0s vs v2.0m Autumn](assets/moss_v20m_vs_v20s_autumn.jpg) | ![MOSS v2.0s vs v2.0m Archer](assets/moss_v20m_vs_v20s_archer.jpg) |
+| ![MOSS v2.1 variants Autumn](assets/moss_v21_compare_autumn.jpg) | ![MOSS v2.1 variants Archer](assets/moss_v21_compare_archer.jpg) |
+
+切换 MOSS 画风变体（配置项 `moss_variant`，默认 `"2.1"`）：
+
+- 全局配置：`AnimaToolConfig(moss_variant="2.1m")`（或 `"2.1s"`、`"2.1"`），或环境变量 `ANIMATOOL_MOSS_VARIANT=2.1m`；直接指定 DiT 文件名可用 `moss_unet_name` / `ANIMATOOL_MOSS_UNET_NAME`（例如换用同名 BF16 文件）。
+- 单次请求：调用 `/moss/generate`（或 MCP `generate_moss_image`）时传 `"moss_variant": "2.1m"` / `"2.1s"`；显式传 `unet_name` 时优先使用 `unet_name`。
+- 查看当前生效变体：`GET /moss/info` 返回 `model.diffusion_model` 与 `model.moss_variant`。
 
 MOSS 提示词写法实测（同一模型在 tag / natural / en / zh / brief / compact 与 Layout 拆框下均可出图；下图示例由 v2.0s 生成，v2.0m 沿用同一提示词规范）：
 
