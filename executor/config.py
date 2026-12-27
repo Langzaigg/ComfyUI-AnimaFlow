@@ -85,10 +85,10 @@ ANIMA29_CFG = 4.0
 ANIMA29_TURBO_LORA_NAME = "anima29b-turbolora1.1.safetensors"
 ANIMA29_TURBO_STEPS = 8
 
-# Fuse v1.4：Silvermoon29B Turbo V2.3 系全量 turbo 微调融合版本（含 12 个 Silvermoon 扩展块层迁移与
+# Fuse v1.5：Silvermoon29B Turbo V2.3 系全量 turbo 微调融合版本（含 12 个 Silvermoon 扩展块层迁移与
 # NextGen 2.9bV1 LoRA@0.3 融合），单文件 BF16 UNET 推理无需运行时 LoRA。
 # 采样沿用 turbo 工作流参数（Euler a + normal，CFG 固定 1，10 步，无负面）。
-FUSE_UNET_NAME = "anima29b-sm29t-fuse1.4.safetensors"
+FUSE_UNET_NAME = "anima29b-sm29t-fuse1.5.safetensors"
 FUSE_SAMPLER = ("euler_ancestral", "normal")
 FUSE_STEPS = 10
 

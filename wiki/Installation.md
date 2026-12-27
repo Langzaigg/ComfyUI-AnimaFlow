@@ -40,14 +40,14 @@ pip install -r ComfyUI-AnimaFlow/requirements.txt
 | `anima29B_v10.safetensors` | `models/diffusion_models/` | anima29 / anima29_turbo |
 | `anima-turbo-v1.2.safetensors` | `models/diffusion_models/` | turbo_v1.2（非 b 版） |
 | `anima-aesthetic-v1.1.safetensors` | `models/diffusion_models/` | aesthetic_v1.1 |
-| `anima29b-sm29t-fuse1.4.safetensors` | `models/diffusion_models/` | fuse（融合微调 UNET v1.4，非官方衍生） |
+| `anima29b-sm29t-fuse1.5.safetensors` | `models/diffusion_models/` | fuse（融合微调 UNET v1.5，非官方衍生） |
 | `anima29b-turbolora1.1.safetensors` | `models/loras/` | anima29_turbo（强度 0.8，免补丁重映射版） |
 | `Anima_UltraReal_finetune_v3.safetensors` | `models/diffusion_models/` | ultrareal |
 | `silvermoonmixAnima_v2329B.safetensors` | `models/diffusion_models/` | silvermoon |
 | `silvermoonmixAnima_v2329BTurbo.safetensors` | `models/diffusion_models/` | silvermoon_turbo |
 | `cyberrealisticAnima_v70Turbo_bf16.safetensors` | `models/diffusion_models/` | cyberreal |
 
-> **模型下载**：独立 Turbo v1.2 来自 [circlestone-labs/Anima](https://huggingface.co/circlestone-labs/Anima)（`split_files/diffusion_models/anima-turbo-v1.2.safetensors`）。现行 fuse v1.4 与旧版 fuse v1.3 / v1.2 发布于 [Langzaigg/anima29b-turbo-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo-unofficial)；Turbo LoRA 重映射版与 fuse v1.1 存档于 [Langzaigg/anima29b-turbo1.1-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo1.1-unofficial)。衍生模型原始出处为 [SilvermoonMix Anima Evolved](https://civitai.com/models/2639339/silvermoonmix-anima-evolved)、Anima 2.9B / Turbo 与 [Turbo-ANIMA](https://civitai.com/models/2619830/turbo-for-anima-less-steps)，遵循 CircleStone 非商业许可。
+> **模型下载**：独立 Turbo v1.2 来自 [circlestone-labs/Anima](https://huggingface.co/circlestone-labs/Anima)（`split_files/diffusion_models/anima-turbo-v1.2.safetensors`）。现行 fuse v1.5 与旧版 fuse v1.4 / v1.3 / v1.2 发布于 [Langzaigg/anima29b-turbo-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo-unofficial)；Turbo LoRA 重映射版与 fuse v1.1 存档于 [Langzaigg/anima29b-turbo1.1-unofficial](https://huggingface.co/Langzaigg/anima29b-turbo1.1-unofficial)。衍生模型原始出处为 [SilvermoonMix Anima Evolved](https://civitai.com/models/2639339/silvermoonmix-anima-evolved)、Anima 2.9B / Turbo 与 [Turbo-ANIMA](https://civitai.com/models/2619830/turbo-for-anima-less-steps)，遵循 CircleStone 非商业许可。
 
 ### MOSS 图片生成和编辑
 

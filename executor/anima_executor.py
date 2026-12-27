@@ -190,7 +190,7 @@ _V2_MODEL_PRESETS = {
         "steps_range": (8, 12), "cfg_range": (1.0, 1.6), "cfg_neg": 1.2,
         "sampler": "euler", "scheduler": None, "prefix": "AnimaTool_turbo_v1_",
     },
-    # fuse：anima29b-sm29t-fuse1.4（Silvermoon29B Turbo V2.3 系微调 + NextGen@0.3 融合）；
+    # fuse：anima29b-sm29t-fuse1.5（Silvermoon29B Turbo V2.3 系微调 + NextGen@0.3 融合）；
     # 沿用 turbo 工作流采样参数（Euler a + normal，10 步）。
     # cfg 固定 1.0（负面惰性），官方建议无负面，故无 default_negative。
     "fuse": {
